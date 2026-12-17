@@ -12,8 +12,12 @@ find_package(LayerShellQt REQUIRED)
 
 add_executable(picxy-menubar
     main.cpp
+    ../common/app-model.cpp
+    ../common/app-model.h
     qml/qml.qrc
 )
+
+target_include_directories(picxy-menubar PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
 target_link_libraries(picxy-menubar PRIVATE
     Qt6::Core

@@ -105,6 +105,11 @@ jobs:
             echo "No screenshot produced — skipping"
             exit 0
           fi
+          SIZE=$(stat -c%s logs/picxy-screen.png)
+          if [ "$SIZE" -lt 100000 ]; then
+            echo "📸 Screenshot too small ($SIZE B) — refusing to publish a black frame"
+            exit 0
+          fi
           mkdir -p documentation/screenshots
           cp logs/picxy-screen.png documentation/screenshots/latest-desktop.png
           git config user.name "PICXY CI"

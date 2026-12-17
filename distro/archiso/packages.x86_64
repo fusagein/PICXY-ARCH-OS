@@ -49,6 +49,7 @@ layer-shell-qt
 swaybg
 xorg-xwayland
 foot
+kcalc
 noto-fonts
 
 # ────────────────────────────── 🔊 Audio & 📶 Bluetooth

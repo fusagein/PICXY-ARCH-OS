@@ -69,15 +69,27 @@ else
     say "PICXY_SESSION_MENUBAR failed"
 fi
 
+# ─────────────────────────────── dock
+/usr/bin/picxy-dock >/tmp/picxy-dock.log 2>&1 &
+DOCK_PID=$!
+sleep 1
+if kill -0 "$DOCK_PID" 2>/dev/null; then
+    say "PICXY_SESSION_DOCK ok"
+else
+    say "PICXY_SESSION_DOCK failed"
+fi
+
 say "PICXY_SESSION_STARTED wd=$WD"
 
 # ─────────────────────────────── health checks (catch early crashes)
 sleep 5
 if kill -0 "$SWAYBG_PID" 2>/dev/null; then say "PICXY_HEALTH wallpaper alive@5s"; else say "PICXY_HEALTH wallpaper DIED@5s"; fi
 if kill -0 "$MENUBAR_PID" 2>/dev/null; then say "PICXY_HEALTH menubar alive@5s"; else say "PICXY_HEALTH menubar DIED@5s"; fi
+if kill -0 "$DOCK_PID" 2>/dev/null; then say "PICXY_HEALTH dock alive@5s"; else say "PICXY_HEALTH dock DIED@5s"; fi
 sleep 10
 if kill -0 "$SWAYBG_PID" 2>/dev/null; then say "PICXY_HEALTH wallpaper alive@15s"; else say "PICXY_HEALTH wallpaper DIED@15s"; fi
 if kill -0 "$MENUBAR_PID" 2>/dev/null; then say "PICXY_HEALTH menubar alive@15s"; else say "PICXY_HEALTH menubar DIED@15s"; fi
+if kill -0 "$DOCK_PID" 2>/dev/null; then say "PICXY_HEALTH dock alive@15s"; else say "PICXY_HEALTH dock DIED@15s"; fi
 
 # ─────────────────────────────── session lifetime = compositor lifetime
 wait "$KWIN_PID"

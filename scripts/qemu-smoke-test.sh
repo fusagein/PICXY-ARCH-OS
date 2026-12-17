@@ -9,7 +9,7 @@ set -euo pipefail
 ISO="${1:?Usage: qemu-smoke-test.sh <path-to-iso>}"
 LOGIN_TIMEOUT="${PICXY_LOGIN_TIMEOUT:-300}"
 SESSION_TIMEOUT="${PICXY_SESSION_TIMEOUT:-600}"
-PAINT_WAIT="${PICXY_PAINT_WAIT:-25}"
+PAINT_WAIT="${PICXY_PAINT_WAIT:-30}"
 MONITOR_PORT="${PICXY_MONITOR_PORT:-4444}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -79,45 +79,68 @@ wait_for "PICXY_SESSION_STARTED" "$SESSION_TIMEOUT" "PICXY session started (SDDM
 echo "⏳ Waiting ${PAINT_WAIT}s for the desktop to paint…"
 sleep "$PAINT_WAIT"
 
-# ─────────────────────────── stage 3: screenshots via QEMU monitor (keep the brightest)
-echo "📸 Capturing screenshots (up to 4 tries, keep the one with content)…"
-BEST=""
-for n in 1 2 3 4; do
+# 📏 mean brightness of a PPM (qemu screendump writes P6 with a 3-line header)
+ppm_mean() {
+    python3 - "$1" <<'PYEOF'
+import sys
+with open(sys.argv[1], "rb") as f:
+    data = f.read()
+parts = data.split(b"\n", 3)
+if len(parts) < 4:
+    print(0.0)
+    sys.exit(0)
+pixels = parts[3]
+step = max(3, (len(pixels) // 20000) * 3)
+vals = pixels[::step]
+print(round(sum(vals) / len(vals), 3) if vals else 0.0)
+PYEOF
+}
+
+# ─────────────────────────── stage 3: screenshots (brightness-aware, up to 6 tries)
+echo "📸 Capturing screenshots (mean-brightness check, up to 6 tries)…"
+BEST_PPM=""
+BEST_MEAN=0
+for n in 1 2 3 4 5 6; do
     printf 'screendump %s\n' "$SCREEN_PPM" | nc -w 5 127.0.0.1 "$MONITOR_PORT" >/dev/null 2>&1 || true
     sleep 2
-    if [ -s "$SCREEN_PPM" ]; then
-        cp "$SCREEN_PPM" "$LOG_DIR/try$n.ppm"
-        if [ -z "$BEST" ] || [ "$(stat -c%s "$LOG_DIR/try$n.ppm")" -gt "$(stat -c%s "$BEST")" ]; then
-            BEST="$LOG_DIR/try$n.ppm"
-        fi
-        # a shot over 100 KB clearly contains rendered desktop content
-        if [ "$(stat -c%s "$BEST")" -gt 100000 ]; then
-            echo "   ✅ try $n has content ($(du -h "$BEST" | cut -f1))"
-            break
-        fi
+    if [ ! -s "$SCREEN_PPM" ]; then
+        echo "   ⚠️ try $n: empty capture"
+        sleep 8
+        continue
     fi
-    echo "   ⚠️ try $n looks empty, retrying…"
+    MEAN="$(ppm_mean "$SCREEN_PPM")"
+    echo "   try $n: mean brightness = $MEAN"
+    HIGHER=$(python3 -c "print(1 if float('$MEAN') > float('$BEST_MEAN') else 0)")
+    if [ "$HIGHER" = "1" ]; then
+        BEST_MEAN="$MEAN"
+        cp "$SCREEN_PPM" "$LOG_DIR/best.ppm"
+        BEST_PPM="$LOG_DIR/best.ppm"
+    fi
+    OK=$(python3 -c "print(1 if float('$MEAN') >= 4.0 else 0)")
+    if [ "$OK" = "1" ]; then
+        echo "   ✅ try $n has real desktop content"
+        break
+    fi
     sleep 8
 done
 
-if [ -n "$BEST" ]; then
-    cp "$BEST" "$SCREEN_PPM"
+# convert the best capture for the artifact either way
+if [ -n "$BEST_PPM" ]; then
     if command -v convert >/dev/null 2>&1; then
-        convert "$SCREEN_PPM" "$SCREEN_PNG" 2>/dev/null || cp "$SCREEN_PPM" "$SCREEN_PNG"
+        convert "$BEST_PPM" "$SCREEN_PNG" 2>/dev/null || cp "$BEST_PPM" "$SCREEN_PNG"
     else
-        cp "$SCREEN_PPM" "$SCREEN_PNG"
+        cp "$BEST_PPM" "$SCREEN_PNG"
     fi
-    SIZE=$(stat -c%s "$SCREEN_PNG")
-    if [ "$SIZE" -gt 100000 ]; then
-        echo "✅ Screenshot saved: $SCREEN_PNG ($((SIZE / 1024)) KB)"
-    else
-        echo "⚠️ Screenshot is small ($SIZE B) — desktop may not have painted"
-    fi
-else
-    echo "⚠️ Screenshot empty — check qemu monitor port"
+    echo "📸 Best capture: mean=$BEST_MEAN → $SCREEN_PNG"
+fi
+
+FINAL_OK=$(python3 -c "print(1 if float('$BEST_MEAN') >= 4.0 else 0)")
+if [ "$FINAL_OK" != "1" ]; then
+    echo "❌ SMOKE FAILED — desktop never painted visible content (best mean=$BEST_MEAN)"
+    exit 1
 fi
 
 echo "─────────────────────────────"
 echo "📋 Serial session markers:"
-grep "PICXY_SESSION" "$SERIAL_LOG" || true
+grep "PICXY_SESSION\|PICXY_HEALTH" "$SERIAL_LOG" || true
 echo "🎉 SMOKE TEST PASSED"

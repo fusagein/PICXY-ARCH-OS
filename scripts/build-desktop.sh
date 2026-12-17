@@ -26,22 +26,34 @@ fi
 echo "✅ Toolchain OK"
 
 # 2️⃣ Build the menu bar
-BUILD_DIR="$ROOT/out/build/menu-bar"
+BUILD_DIR="$ROOT/out/build"
 echo "🔨 Compiling picxy-menubar…"
-cmake -S "$ROOT/desktop/menu-bar" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release >/dev/null
-cmake --build "$BUILD_DIR" -j"$(nproc)" >/dev/null
-test -x "$BUILD_DIR/picxy-menubar"
+cmake -S "$ROOT/desktop/menu-bar" -B "$BUILD_DIR/menu-bar" -DCMAKE_BUILD_TYPE=Release >/dev/null
+cmake --build "$BUILD_DIR/menu-bar" -j"$(nproc)" >/dev/null
+test -x "$BUILD_DIR/menu-bar/picxy-menubar"
 echo "✅ picxy-menubar built"
 
-# 3️⃣ Install binary + session assets into airootfs
-install -Dm755 "$BUILD_DIR/picxy-menubar"      "$AIROOTFS/usr/bin/picxy-menubar"
+# 2️⃣.2 Build the dock
+echo "🔨 Compiling picxy-dock…"
+cmake -S "$ROOT/desktop/dock" -B "$BUILD_DIR/dock" -DCMAKE_BUILD_TYPE=Release >/dev/null
+cmake --build "$BUILD_DIR/dock" -j"$(nproc)" >/dev/null
+test -x "$BUILD_DIR/dock/picxy-dock"
+echo "✅ picxy-dock built"
+
+# 3️⃣ Install binaries + session assets into airootfs
+install -Dm755 "$BUILD_DIR/menu-bar/picxy-menubar" "$AIROOTFS/usr/bin/picxy-menubar"
+install -Dm755 "$BUILD_DIR/dock/picxy-dock"        "$AIROOTFS/usr/bin/picxy-dock"
 install -Dm755 "$ROOT/desktop/picxy-shell/picxy-session" "$AIROOTFS/usr/bin/picxy-session"
 install -Dm644 "$ROOT/desktop/picxy-shell/picxy.desktop" "$AIROOTFS/usr/share/wayland-sessions/picxy.desktop"
 install -Dm644 "$ROOT/desktop/picxy-shell/kwinrc"        "$AIROOTFS/root/.config/kwinrc"
 install -Dm644 "$ROOT/desktop/picxy-shell/kwinrc"        "$AIROOTFS/etc/skel/.config/kwinrc"
+install -Dm644 "$ROOT/desktop/dock/dock.favorites"       "$AIROOTFS/usr/share/picxy/dock.favorites"
+install -Dm644 "$ROOT/desktop/dock/dock.favorites"       "$AIROOTFS/etc/skel/.config/picxy/dock.favorites"
 
 echo "✅ Session assets installed into airootfs:"
 echo "   📦 usr/bin/picxy-menubar"
+echo "   📦 usr/bin/picxy-dock"
 echo "   📦 usr/bin/picxy-session"
 echo "   📦 usr/share/wayland-sessions/picxy.desktop"
+echo "   📦 usr/share/picxy/dock.favorites"
 echo "   📦 root/.config/kwinrc + /etc/skel/.config/kwinrc"
