@@ -173,10 +173,12 @@ public:
         if (m_layer) {
             if (on) {
                 m_layer->setLayer(LayerShellQt::Window::LayerOverlay);
-                m_layer->setAnchors(LayerShellQt::Window::AnchorTop
-                                    | LayerShellQt::Window::AnchorBottom
-                                    | LayerShellQt::Window::AnchorLeft
-                                    | LayerShellQt::Window::AnchorRight);
+                LayerShellQt::Window::Anchors all;
+                all.setFlag(LayerShellQt::Window::AnchorTop);
+                all.setFlag(LayerShellQt::Window::AnchorBottom);
+                all.setFlag(LayerShellQt::Window::AnchorLeft);
+                all.setFlag(LayerShellQt::Window::AnchorRight);
+                m_layer->setAnchors(all);
                 m_layer->setExclusiveZone(-1);
                 m_layer->setKeyboardInteractivity(
                     LayerShellQt::Window::KeyboardInteractivityExclusive);
@@ -218,8 +220,11 @@ private:
     void applyStrip()
     {
         m_layer->setLayer(LayerShellQt::Window::LayerTop);
-        m_layer->setAnchors(LayerShellQt::Window::AnchorTop | LayerShellQt::Window::AnchorLeft
-                            | LayerShellQt::Window::AnchorRight);
+        LayerShellQt::Window::Anchors strip;
+        strip.setFlag(LayerShellQt::Window::AnchorTop);
+        strip.setFlag(LayerShellQt::Window::AnchorLeft);
+        strip.setFlag(LayerShellQt::Window::AnchorRight);
+        m_layer->setAnchors(strip);
         m_layer->setExclusiveZone(kBarHeight);
         m_layer->setKeyboardInteractivity(
             LayerShellQt::Window::KeyboardInteractivityOnDemand);
