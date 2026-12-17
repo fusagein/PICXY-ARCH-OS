@@ -85,7 +85,7 @@ PICXY-ARCH-OS/
 | Phase | Milestone | Status |
 |---|---|---|
 | 1 | 🧱 Project foundation | ✅ Done |
-| 2 | 💿 First bootable Alpha ISO | ⏳ Next |
+| 2 | 💿 First bootable Alpha ISO | 🔄 In progress |
 | 3 | 🖥️ Base desktop session (KWin/Wayland) | ⬜ Pending |
 | 4 | 🧩 Core macOS-inspired interface | ⬜ Pending |
 | 5 | 🪟 Advanced desktop (Finder, Mission Control, …) | ⬜ Pending |

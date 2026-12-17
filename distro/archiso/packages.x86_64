@@ -1,0 +1,53 @@
+# 🖤 PICXY ARCH OS — Live Alpha package list
+# Verified against the official Arch package database (Phase 2).
+
+# ────────────────────────────── 🐧 Base system
+base
+linux
+linux-lts
+linux-firmware
+amd-ucode
+mkinitcpio
+mkinitcpio-archiso
+
+# ────────────────────────────── 🛠️ Live essentials
+nano
+vim
+sudo
+less
+tmux
+git
+curl
+wget
+rsync
+openssh
+terminus-font
+
+# ────────────────────────────── 🌐 Networking
+networkmanager
+wpa_supplicant
+wireless-regdb
+ethtool
+iproute2
+
+# ────────────────────────────── 🎮 AMD graphics (AMDGPU / Mesa / RADV)
+mesa
+vulkan-radeon
+libva-mesa-driver
+mesa-utils
+libva-utils
+lib32-mesa
+lib32-vulkan-radeon
+
+# ────────────────────────────── 💾 Storage & filesystems
+btrfs-progs
+e2fsprogs
+dosfstools
+exfatprogs
+ntfs-3g
+cryptsetup
+parted
+gptfdisk
+smartmontools
+nvme-cli
+efibootmgr

@@ -16,13 +16,15 @@
 
 ## ⏳ Phase 2 — First Bootable ISO
 
-- [ ] Configure Archiso profile (profiledef.sh, airootfs, packages)
-- [ ] Package lists: base + AMD graphics + networking
-- [ ] Bootloader (systemd-boot) + kernel (linux) + linux-lts fallback + AMD microcode
-- [ ] Branded live environment (wallpaper, Plymouth-style splash, SDDM)
-- [ ] ISO build pipeline on GitHub Actions + checksums + release manifest
+- [x] Configure Archiso profile (profiledef.sh, airootfs, packages, pacman.conf)
+- [x] Package lists: base + AMD graphics + networking (multilib enabled)
+- [x] Bootloader (systemd-boot UEFI + syslinux BIOS) + linux & linux-lts + amd-ucode
+- [x] Branded live environment (hostname, motd, issue, wallpaper, monochrome boot menu)
+- [x] ISO build pipeline on GitHub Actions (`iso-build.yml`, Arch container)
+- [x] QEMU boot smoke test job (serial console → login prompt)
+- [ ] ⏳ First real ISO build + smoke test green (CI run in progress)
 
-**Deliverable:** First bootable PICXY OS Alpha ISO
+**Deliverable:** First bootable PICXY OS Alpha ISO — 🔄 in progress
 
 ## ⬜ Phase 3 — Base Desktop Session
 

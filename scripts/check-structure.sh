@@ -52,8 +52,16 @@ REQUIRED_FILES=(
   "scripts/validate-env.sh"
   "scripts/build-iso.sh"
   "scripts/check-structure.sh"
+  "scripts/qemu-smoke-test.sh"
   "tests/run-tests.sh"
   ".github/workflows/ci.yml"
+  ".github/workflows/iso-build.yml"
+  "distro/archiso/profiledef.sh"
+  "distro/archiso/pacman.conf"
+  "distro/archiso/packages.x86_64"
+  "distro/archiso/syslinux/syslinux.cfg"
+  "distro/archiso/efiboot/loader/loader.conf"
+  "branding/wallpapers/picxy-default.png"
 )
 
 echo "📂 Checking PICXY repository structure..."

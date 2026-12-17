@@ -1,0 +1,89 @@
+name: 💿 PICXY ISO Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'distro/**'
+      - 'scripts/build-iso.sh'
+      - 'scripts/qemu-smoke-test.sh'
+      - '.github/workflows/iso-build.yml'
+
+jobs:
+  build:
+    name: 🏗️ Archiso Build (runner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - name: 📦 Install build toolchain (archiso + boot tools)
+        run: |
+          pacman -Syu --noconfirm --needed \
+            archiso syslinux mtools squashfs-tools dosfstools libisoburn git
+
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🔍 Validate environment
+        run: bash scripts/validate-env.sh
+
+      - name: 💿 Build PICXY ISO (real mkarchiso run)
+        run: bash scripts/build-iso.sh
+
+      - name: 📤 Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: picxy-arch-os-alpha
+          path: |
+            out/iso/*.iso
+            out/iso/*.sha256
+            out/iso/MANIFEST.txt
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: 📝 Upload build log (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: picxy-build-logs
+          path: out/logs/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  qemu-smoke:
+    name: 🔬 QEMU Boot Smoke Test
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 📥 Checkout (for test script)
+        uses: actions/checkout@v4
+
+      - name: 📥 Download ISO artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: picxy-arch-os-alpha
+          path: iso
+
+      - name: 📦 Install QEMU
+        run: |
+          if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86
+          fi
+
+      - name: 🔬 Boot the ISO and wait for login prompt
+        run: |
+          ISO="$(ls iso/*.iso | head -1)"
+          bash scripts/qemu-smoke-test.sh "$ISO"
+
+      - name: 📝 Upload smoke test log (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: picxy-qemu-smoke-log
+          path: logs/qemu-smoke.log
+          if-no-files-found: ignore
+          retention-days: 7
