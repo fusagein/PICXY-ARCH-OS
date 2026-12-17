@@ -27,13 +27,20 @@ echo "   ISO      : $ISO"
 echo "   log dir  : $LOG_DIR"
 echo "─────────────────────────────"
 
-# ─────────────────────────── start VM
+# ─────────────────────────── start VM (blank 2nd disk = install target, SSH forwarded)
+TEST_DISK="$LOG_DIR/test-disk.img"
+qemu-img create -f raw "$TEST_DISK" 32G >/dev/null
+SSH_PORT="${PICXY_SSH_PORT:-2222}"
+
 qemu-system-x86_64 \
   -machine q35,accel=tcg \
-  -m 2048 -smp 2 \
+  -m 3072 -smp 2 \
   -vga std \
   -cdrom "$ISO" \
   -boot d \
+  -drive "file=$TEST_DISK,if=virtio,format=raw,cache=none" \
+  -netdev "user,id=picxynet,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22" \
+  -device virtio-net-pci,netdev=picxynet \
   -display none \
   -serial "file:$SERIAL_LOG" \
   -monitor "tcp:127.0.0.1:${MONITOR_PORT},server=on,wait=off" \
@@ -140,7 +147,44 @@ if [ "$FINAL_OK" != "1" ]; then
     exit 1
 fi
 
+# ─────────────────────────── stage 4: GUI installer end-to-end (SSH → real install)
+echo "─────────────────────────────"
+echo "🔐 Stage 4: waiting for live SSH on port $SSH_PORT…"
+SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -tt"
+SSHCMD="sshpass -p picxy ssh $SSH_OPTS -p $SSH_PORT root@127.0.0.1"
+ssh_ready=0
+for _ in $(seq 1 60); do
+    if sshpass -p picxy ssh $SSH_OPTS -p "$SSH_PORT" root@127.0.0.1 'true' 2>/dev/null; then
+        ssh_ready=1
+        break
+    fi
+    sleep 3
+done
+if [ "$ssh_ready" != "1" ]; then
+    echo "❌ live SSH never came up"
+    tail -20 "$SERIAL_LOG"
+    exit 1
+fi
+echo "✅ SSH login works (root/picxy)"
+
+echo "🧪 Installer batch --dry-run (validates archinstall config schema)…"
+$SSHCMD 'picxy-installer --batch --disk /dev/vda --user picxy --password picxy123 --hostname picxy --dry-run'
+echo "✅ dry-run passed"
+
+echo "🚀 REAL unattended install onto /dev/vda (this takes a while)…"
+if timeout 1800 $SSHCMD 'picxy-installer --batch --disk /dev/vda --user picxy --password picxy123 --hostname picxy'; then
+    echo "✅ archinstall completed with exit 0"
+else
+    echo "❌ install failed"
+    $SSHCMD 'tail -40 /var/log/archinstall/archinstall.log 2>/dev/null || true' || true
+    exit 1
+fi
+
+echo "🔎 Verifying the installed system on /dev/vda…"
+$SSHCMD 'mountpoint -q /mnt/archinstall || { mkdir -p /mnt/chk && mount /dev/vda2 /mnt/chk 2>/dev/null && ln -sfn /mnt/chk /mnt/archinstall; }; test -x /mnt/archinstall/usr/bin/picxy-dock && test -x /mnt/archinstall/usr/bin/picxy-menubar && echo "PICXY_INSTALL_VERIFIED" || { echo "PICXY_INSTALL_MISSING"; ls /mnt/archinstall/usr/bin/ 2>/dev/null | head; exit 1; }'
+echo "✅ installed system contains PICXY desktop binaries"
+
 echo "─────────────────────────────"
 echo "📋 Serial session markers:"
 grep "PICXY_SESSION\|PICXY_HEALTH" "$SERIAL_LOG" || true
-echo "🎉 SMOKE TEST PASSED"
+echo "🎉 SMOKE TEST PASSED (desktop + screenshot + real install)"

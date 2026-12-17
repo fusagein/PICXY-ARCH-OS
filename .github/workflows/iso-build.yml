@@ -76,10 +76,10 @@ jobs:
           name: picxy-arch-os-alpha
           path: iso
 
-      - name: 📦 Install QEMU + ImageMagick
+      - name: 📦 Install QEMU + ImageMagick + sshpass
         run: |
-          if ! command -v qemu-system-x86_64 >/dev/null 2>&1 || ! command -v convert >/dev/null 2>&1; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 imagemagick netcat-openbsd
+          if ! command -v qemu-system-x86_64 >/dev/null 2>&1 || ! command -v convert >/dev/null 2>&1 || ! command -v sshpass >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 imagemagick netcat-openbsd sshpass
           fi
 
       - name: 🔬 Boot ISO → login → PICXY session → screenshot

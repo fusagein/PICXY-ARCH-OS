@@ -24,4 +24,5 @@ file_permissions=(
   ["/usr/bin/picxy-session"]="0:0:755"
   ["/usr/bin/picxy-menubar"]="0:0:755"
   ["/usr/bin/picxy-dock"]="0:0:755"
+  ["/usr/bin/picxy-installer"]="0:0:755"
 )

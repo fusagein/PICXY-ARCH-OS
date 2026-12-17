@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install PICXY
+Name[fa]=نصب PICXY
+Comment=Erase a disk and install PICXY ARCH OS with the full desktop
+Exec=picxy-installer
+Icon=system-software-install
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

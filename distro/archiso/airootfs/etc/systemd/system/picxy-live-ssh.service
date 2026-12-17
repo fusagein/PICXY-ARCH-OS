@@ -1,0 +1,12 @@
+[Unit]
+Description=Set live-session root password for PICXY debug SSH
+ConditionPathExists=/run/archiso
+Before=sshd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'echo "root:picxy" | chpasswd'
+
+[Install]
+WantedBy=multi-user.target
