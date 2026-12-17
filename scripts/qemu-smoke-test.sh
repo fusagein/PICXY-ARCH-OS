@@ -31,6 +31,17 @@ echo "────────────────────────�
 TEST_DISK="$LOG_DIR/test-disk.img"
 qemu-img create -f raw "$TEST_DISK" 32G >/dev/null
 SSH_PORT="${PICXY_SSH_PORT:-2222}"
+SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -tt"
+SSHCMD="sshpass -p picxy ssh $SSH_OPTS -p $SSH_PORT root@127.0.0.1"
+
+ssh_dump() { # best-effort pull of in-guest logs over SSH
+    echo "--- SSH: in-guest session logs ---"
+    $SSHCMD 'echo "== picxy-hyprland.log =="; tail -80 /tmp/picxy-hyprland.log 2>&1;
+             echo "== /dev/dri =="; ls -la /dev/dri/ 2>&1;
+             echo "== crash reports =="; ls /root/.cache/hyprland/ 2>&1; tail -50 /root/.cache/hyprland/hyprlandCrashReport*.txt 2>&1;
+             echo "== sddm journal =="; journalctl -u sddm -b --no-pager 2>&1 | tail -30;
+             echo "== waybar log =="; tail -20 /tmp/picxy-waybar.log 2>&1' || echo "(SSH dump unavailable)"
+}
 
 qemu-system-x86_64 \
   -machine q35,accel=tcg \
@@ -80,8 +91,14 @@ wait_for() { # <pattern> <timeout_s> <label>
 wait_for "login:" "$LOGIN_TIMEOUT" "Login prompt reached"
 
 # ─────────────────────────── stage 2: SDDM autologin → Hyprland → waybar
-wait_for "PICXY_HYPRLAND_STARTED" "$SESSION_TIMEOUT" "Hyprland session started (SDDM→Hyprland)"
-wait_for "PICXY_WAYBAR_OK" "$SESSION_TIMEOUT" "waybar up (with CPU temperature module)"
+if ! wait_for "PICXY_HYPRLAND_STARTED" "$SESSION_TIMEOUT" "Hyprland session started (SDDM→Hyprland)"; then
+    ssh_dump
+    exit 1
+fi
+if ! wait_for "PICXY_WAYBAR_OK" "$SESSION_TIMEOUT" "waybar up (with CPU temperature module)"; then
+    ssh_dump
+    exit 1
+fi
 
 # give the compositor, wallpaper and menu bar time to paint
 echo "⏳ Waiting ${PAINT_WAIT}s for the desktop to paint…"
@@ -151,8 +168,6 @@ fi
 # ─────────────────────────── stage 4: GUI installer end-to-end (SSH → real install)
 echo "─────────────────────────────"
 echo "🔐 Stage 4: waiting for live SSH on port $SSH_PORT…"
-SSH_OPTS="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -tt"
-SSHCMD="sshpass -p picxy ssh $SSH_OPTS -p $SSH_PORT root@127.0.0.1"
 ssh_ready=0
 for _ in $(seq 1 60); do
     if sshpass -p picxy ssh $SSH_OPTS -p "$SSH_PORT" root@127.0.0.1 'true' 2>/dev/null; then

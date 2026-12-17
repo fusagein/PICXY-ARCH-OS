@@ -12,8 +12,11 @@ ExecStart=/bin/sh -c 'sleep 35; { \
   echo "--- sddm.log ---"; cat /var/log/sddm.log 2>&1; \
   echo "--- systemctl status sddm ---"; systemctl status sddm --no-pager -l 2>&1 | head -40; \
   echo "--- journalctl -u sddm (tail) ---"; journalctl -u sddm -b --no-pager 2>&1 | tail -50; \
-  echo "--- key processes ---"; ps aux 2>&1 | grep -E "kwin|sddm|picxy|swaybg|Xorg|greet" | grep -v grep; \
-  echo "--- picxy session logs ---"; tail -20 /tmp/picxy-kwin.log 2>&1; tail -20 /tmp/picxy-menubar.log 2>&1; tail -10 /tmp/picxy-swaybg.log 2>&1; \
+  echo "--- key processes ---"; ps aux 2>&1 | grep -E "hypr|waybar|sddm|picxy|Xorg|greet" | grep -v grep; \
+  echo "--- /dev/dri ---"; ls -la /dev/dri/ 2>&1; \
+  echo "--- picxy-hyprland log ---"; tail -80 /tmp/picxy-hyprland.log 2>&1; \
+  echo "--- hyprland crash reports ---"; ls -la /root/.cache/hyprland/ 2>&1; tail -50 /root/.cache/hyprland/hyprlandCrashReport*.txt 2>&1; \
+  echo "--- waybar log ---"; tail -30 /tmp/picxy-waybar.log 2>&1; \
   echo "===== END DIAGNOSE ====="; } > /dev/console'
 RemainAfterExit=yes
 
