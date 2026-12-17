@@ -13,7 +13,8 @@ bootmodes=('bios.syslinux'
            'uefi.systemd-boot')
 pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"
-airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15' '-b' '1M')
+# xz keeps the release ISO safely under GitHub's 2 GiB asset limit
+airootfs_image_tool_options=('-comp' 'xz' '-Xbcj' 'x86,arm64' '-b' '1M' '-Xdict-size' '1M')
 # 🖥️ Serial console for automated QEMU smoke testing (harmless on physical hardware)
 kernel_params_x86_64="console=ttyS0,115200n8"
 file_permissions=(

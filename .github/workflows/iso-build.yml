@@ -4,25 +4,33 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ['v*']
     paths:
       - 'distro/**'
+      - 'desktop/**'
       - 'scripts/build-iso.sh'
+      - 'scripts/build-desktop.sh'
       - 'scripts/qemu-smoke-test.sh'
       - '.github/workflows/iso-build.yml'
+      - 'packaging/RELEASE.md'
+
+permissions:
+  contents: write
 
 jobs:
   build:
     name: 🏗️ Archiso Build (runner)
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     container:
       image: archlinux:latest
       options: --privileged
     steps:
-      - name: 📦 Install build toolchain (archiso + boot tools)
+      - name: 📦 Install build toolchain (archiso + desktop + boot tools)
         run: |
           pacman -Syu --noconfirm --needed \
-            archiso syslinux mtools squashfs-tools dosfstools libisoburn git
+            archiso syslinux mtools squashfs-tools dosfstools libisoburn git \
+            cmake base-devel qt6-base qt6-declarative layer-shell-qt
 
       - name: 📥 Checkout
         uses: actions/checkout@v4
@@ -54,10 +62,10 @@ jobs:
           retention-days: 7
 
   qemu-smoke:
-    name: 🔬 QEMU Boot Smoke Test
+    name: 🔬 QEMU Boot + Desktop Smoke Test
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: 📥 Checkout (for test script)
         uses: actions/checkout@v4
@@ -68,22 +76,73 @@ jobs:
           name: picxy-arch-os-alpha
           path: iso
 
-      - name: 📦 Install QEMU
+      - name: 📦 Install QEMU + ImageMagick
         run: |
-          if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86
+          if ! command -v qemu-system-x86_64 >/dev/null 2>&1 || ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-x86 imagemagick netcat-openbsd
           fi
 
-      - name: 🔬 Boot the ISO and wait for login prompt
+      - name: 🔬 Boot ISO → login → PICXY session → screenshot
         run: |
           ISO="$(ls iso/*.iso | head -1)"
           bash scripts/qemu-smoke-test.sh "$ISO"
 
-      - name: 📝 Upload smoke test log (always)
+      - name: 📝 Upload smoke artifacts (always)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: picxy-qemu-smoke-log
-          path: logs/qemu-smoke.log
+          name: picxy-qemu-smoke
+          path: |
+            logs/
           if-no-files-found: ignore
           retention-days: 7
+
+  release:
+    name: 🚀 Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, qemu-smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 📥 Checkout (release notes)
+        uses: actions/checkout@v4
+
+      - name: 📥 Download ISO artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: picxy-arch-os-alpha
+          path: iso
+
+      - name: 📏 Verify size is under GitHub's 2 GiB asset limit
+        run: |
+          ISO="$(ls iso/*.iso | head -1)"
+          SIZE=$(stat -c%s "$ISO")
+          echo "ISO size: $SIZE bytes"
+          if [ "$SIZE" -ge 2147483648 ]; then
+            echo "❌ ISO exceeds GitHub's 2 GiB per-file release limit"
+            exit 1
+          fi
+
+      - name: 🚀 Create release with ISO + checksums + manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ISO="$(ls iso/*.iso | head -1)"
+          cp "$ISO" .
+          cp iso/*.sha256 . 2>/dev/null || true
+          cp iso/MANIFEST.txt . 2>/dev/null || true
+          ASSETS=("$(basename "$ISO")")
+          for f in *.sha256 MANIFEST.txt; do
+            [ -f "$f" ] && ASSETS+=("$f") || true
+          done
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${ASSETS[@]}" --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file packaging/RELEASE.md
+          else
+            gh release create "$GITHUB_REF_NAME" "${ASSETS[@]}" \
+              --title "PICXY ARCH OS $GITHUB_REF_NAME — Installable Alpha" \
+              --notes-file packaging/RELEASE.md
+          fi
+          echo "🎉 Release published: $GITHUB_REF_NAME"

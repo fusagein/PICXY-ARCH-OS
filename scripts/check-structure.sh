@@ -61,7 +61,16 @@ REQUIRED_FILES=(
   "distro/archiso/packages.x86_64"
   "distro/archiso/syslinux/syslinux.cfg"
   "distro/archiso/efiboot/loader/loader.conf"
+  "distro/archiso/airootfs/etc/sddm.conf.d/00-picxy.conf"
   "branding/wallpapers/picxy-default.png"
+  "desktop/menu-bar/CMakeLists.txt"
+  "desktop/menu-bar/main.cpp"
+  "desktop/menu-bar/qml/main.qml"
+  "desktop/picxy-shell/picxy-session"
+  "desktop/picxy-shell/picxy.desktop"
+  "scripts/build-desktop.sh"
+  "documentation/INSTALL.md"
+  "packaging/RELEASE.md"
 )
 
 echo "📂 Checking PICXY repository structure..."

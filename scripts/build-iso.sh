@@ -30,6 +30,10 @@ if [ ! -f "$PROFILE/packages.x86_64" ]; then
 fi
 bash "$ROOT/scripts/check-structure.sh"
 
+# 2️⃣.5 Build PICXY desktop components into the airootfs
+echo "2️⃣.5 Building PICXY desktop (menu bar + session)…"
+bash "$ROOT/scripts/build-desktop.sh"
+
 # 3️⃣ Prepare isolated work/output directories
 echo "3️⃣ Preparing isolated directories..."
 mkdir -p "$WORK_DIR" "$OUT_DIR" "$LOG_DIR"

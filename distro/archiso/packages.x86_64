@@ -39,6 +39,31 @@ libva-utils
 lib32-mesa
 lib32-vulkan-radeon
 
+# ────────────────────────────── 🖥️ Desktop session (Phase 3)
+kwin
+sddm
+xorg-server
+qt6-declarative
+qt6-wayland
+layer-shell-qt
+swaybg
+xorg-xwayland
+foot
+noto-fonts
+
+# ────────────────────────────── 🔊 Audio & 📶 Bluetooth
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber
+alsa-utils
+bluez
+bluez-utils
+
+# ────────────────────────────── 🔽 Installer (install-ready ISO)
+archinstall
+arch-install-scripts
+
 # ────────────────────────────── 🖥️ BIOS boot (required by mkarchiso for bios.syslinux)
 syslinux
 

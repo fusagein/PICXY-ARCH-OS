@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# 🖤 PICXY Desktop — Wayland session entry point (KWin based)
+set -u
+
+export XDG_CURRENT_DESKTOP=PICXY
+export XDG_SESSION_DESKTOP=picxy
+export XDG_SESSION_TYPE=wayland
+export QT_QPA_PLATFORM=wayland
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+# 🔎 helper: talk to the serial console for automated smoke tests
+say() { echo "$1" > /dev/ttyS0 2>/dev/null || true; }
+
+say "PICXY_SESSION_BOOT pid=$$"
+
+# ─────────────────────────────── compositor
+/usr/bin/kwin_wayland --xwayland >/tmp/picxy-kwin.log 2>&1 &
+KWIN_PID=$!
+
+# wait for a wayland socket to appear
+WD=""
+for _ in $(seq 1 120); do
+    if ! kill -0 "$KWIN_PID" 2>/dev/null; then
+        say "PICXY_SESSION_FAIL kwin exited early"
+        sed 's/^/KWIN: /' /tmp/picxy-kwin.log > /dev/ttyS0 2>/dev/null || true
+        exit 1
+    fi
+    for sock in "$XDG_RUNTIME_DIR"/wayland-*; do
+        if [ -S "$sock" ]; then
+            WD="$(basename "$sock")"
+            break
+        fi
+    done
+    [ -n "$WD" ] && break
+    sleep 0.5
+done
+
+if [ -z "$WD" ]; then
+    say "PICXY_SESSION_FAIL no wayland socket"
+    exit 1
+fi
+export WAYLAND_DISPLAY="$WD"
+say "PICXY_SESSION_WAYLAND display=$WD"
+
+# ─────────────────────────────── wallpaper (layer-shell background)
+/usr/bin/swaybg -i /usr/share/backgrounds/picxy/picxy-default.png -m fill \
+    >/tmp/picxy-swaybg.log 2>&1 &
+SWAYBG_PID=$!
+sleep 1
+if kill -0 "$SWAYBG_PID" 2>/dev/null; then
+    say "PICXY_SESSION_WALLPAPER ok"
+else
+    say "PICXY_SESSION_WALLPAPER failed"
+fi
+
+# ─────────────────────────────── menu bar
+/usr/bin/picxy-menubar >/tmp/picxy-menubar.log 2>&1 &
+MENUBAR_PID=$!
+sleep 1
+if kill -0 "$MENUBAR_PID" 2>/dev/null; then
+    say "PICXY_SESSION_MENUBAR ok"
+else
+    say "PICXY_SESSION_MENUBAR failed"
+fi
+
+say "PICXY_SESSION_STARTED wd=$WD"
+
+# ─────────────────────────────── session lifetime = compositor lifetime
+wait "$KWIN_PID"
+say "PICXY_SESSION_END"

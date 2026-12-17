@@ -28,3 +28,21 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
           shellcheck -S warning scripts/*.sh tests/*.sh || true
+
+  desktop-build:
+    name: 🖥️ Compile PICXY Desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: archlinux:latest
+    steps:
+      - name: 📦 Install desktop toolchain
+        run: |
+          pacman -Syu --noconfirm --needed \
+            cmake base-devel qt6-base qt6-declarative layer-shell-qt git
+
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🔨 Build menu bar + install session assets
+        run: bash scripts/build-desktop.sh

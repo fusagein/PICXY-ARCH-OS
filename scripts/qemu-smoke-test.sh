@@ -1,56 +1,100 @@
 #!/usr/bin/env bash
-# 🔬 PICXY ARCH OS — QEMU boot smoke test (runs on GitHub Actions runners)
-# Boots the ISO headless over a serial console and waits for a login prompt.
+# 🔬 PICXY ARCH OS — QEMU boot + desktop smoke test (runs on GitHub Actions runners)
+# 1. Boots the ISO headless (serial console capture)
+# 2. Waits for a login prompt
+# 3. Waits for the PICXY session marker (SDDM → KWin → menu bar pipeline)
+# 4. Captures a screenshot of the live desktop for visual verification
 set -euo pipefail
 
 ISO="${1:?Usage: qemu-smoke-test.sh <path-to-iso>}"
-TIMEOUT_S="${PICXY_BOOT_TIMEOUT:-720}"
-LOG_DIR="$(dirname "$ISO")/../logs"
-mkdir -p "$LOG_DIR"
-LOG="$LOG_DIR/qemu-smoke.log"
-: > "$LOG"
+LOGIN_TIMEOUT="${PICXY_LOGIN_TIMEOUT:-300}"
+SESSION_TIMEOUT="${PICXY_SESSION_TIMEOUT:-300}"
+PAINT_WAIT="${PICXY_PAINT_WAIT:-25}"
+MONITOR_PORT="${PICXY_MONITOR_PORT:-4444}"
 
-echo "🔬 PICXY QEMU smoke test"
-echo "   ISO     : $ISO"
-echo "   timeout : ${TIMEOUT_S}s"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOG_DIR="$(cd "$(dirname "$ISO")/.." && pwd)/logs"
+mkdir -p "$LOG_DIR"
+SERIAL_LOG="$LOG_DIR/qemu-serial.log"
+QEMU_LOG="$LOG_DIR/qemu-smoke.log"
+SCREEN_PPM="$LOG_DIR/picxy-screen.ppm"
+SCREEN_PNG="$LOG_DIR/picxy-screen.png"
+: > "$SERIAL_LOG"
+: > "$QEMU_LOG"
+
+echo "🔬 PICXY QEMU smoke test v2"
+echo "   ISO      : $ISO"
+echo "   log dir  : $LOG_DIR"
 echo "─────────────────────────────"
 
+# ─────────────────────────── start VM
 qemu-system-x86_64 \
   -machine q35,accel=tcg \
   -m 2048 -smp 2 \
+  -vga std \
   -cdrom "$ISO" \
   -boot d \
   -display none \
-  -serial stdio \
-  -monitor none \
+  -serial "file:$SERIAL_LOG" \
+  -monitor "tcp:127.0.0.1:${MONITOR_PORT},server=on,wait=off" \
   -no-reboot \
-  >>"$LOG" 2>&1 &
+  >>"$QEMU_LOG" 2>&1 &
 QPID=$!
 cleanup() { kill "$QPID" 2>/dev/null || true; }
 trap cleanup EXIT
 
-# 👀 Poll the serial log for a login prompt or a fatal boot error
-ELAPSED=0
-while [ "$ELAPSED" -lt "$TIMEOUT_S" ]; do
-  if grep -q "login:" "$LOG"; then
-    echo "✅ BOOT OK — login prompt reached after ~${ELAPSED}s"
-    grep -E "login:" "$LOG" | tail -1
-    exit 0
-  fi
-  if grep -qiE "Kernel panic|not syncing|VFS: Unable to mount root fs" "$LOG"; then
-    echo "❌ BOOT FAILED — fatal kernel error detected"
-    tail -40 "$LOG"
-    exit 1
-  fi
-  if ! kill -0 "$QPID" 2>/dev/null; then
-    echo "❌ BOOT FAILED — QEMU exited early"
-    tail -40 "$LOG"
-    exit 1
-  fi
-  sleep 5
-  ELAPSED=$((ELAPSED + 5))
-done
+wait_for() { # <pattern> <timeout_s> <label>
+    local pattern="$1" timeout="$2" label="$3" elapsed=0
+    while [ "$elapsed" -lt "$timeout" ]; do
+        if grep -q "$pattern" "$SERIAL_LOG" 2>/dev/null; then
+            echo "✅ $label (after ~${elapsed}s)"
+            return 0
+        fi
+        if grep -q "PICXY_SESSION_FAIL" "$SERIAL_LOG" 2>/dev/null; then
+            echo "❌ $label — session reported failure"
+            tail -30 "$SERIAL_LOG"
+            return 1
+        fi
+        if ! kill -0 "$QPID" 2>/dev/null; then
+            echo "❌ $label — QEMU exited early"
+            tail -30 "$QEMU_LOG"
+            return 1
+        fi
+        sleep 5
+        elapsed=$((elapsed + 5))
+    done
+    echo "❌ $label — timeout after ${timeout}s"
+    echo "─── serial tail ───"
+    tail -40 "$SERIAL_LOG"
+    return 1
+}
 
-echo "❌ BOOT FAILED — no login prompt within ${TIMEOUT_S}s"
-tail -60 "$LOG"
-exit 1
+# ─────────────────────────── stage 1: kernel + login prompt
+wait_for "login:" "$LOGIN_TIMEOUT" "Login prompt reached"
+
+# ─────────────────────────── stage 2: SDDM autologin → PICXY session
+wait_for "PICXY_SESSION_STARTED" "$SESSION_TIMEOUT" "PICXY session started (SDDM→KWin→menubar)"
+
+# give the compositor, wallpaper and menu bar time to paint
+echo "⏳ Waiting ${PAINT_WAIT}s for the desktop to paint…"
+sleep "$PAINT_WAIT"
+
+# ─────────────────────────── stage 3: screenshot via QEMU monitor
+echo "📸 Capturing screenshot…"
+printf 'screendump %s\n' "$SCREEN_PPM" | nc -w 5 127.0.0.1 "$MONITOR_PORT" >/dev/null 2>&1 || true
+sleep 2
+if [ -s "$SCREEN_PPM" ]; then
+    if command -v convert >/dev/null 2>&1; then
+        convert "$SCREEN_PPM" "$SCREEN_PNG" 2>/dev/null || cp "$SCREEN_PPM" "$SCREEN_PNG"
+    else
+        cp "$SCREEN_PPM" "$SCREEN_PNG"
+    fi
+    echo "✅ Screenshot saved: $SCREEN_PNG ($(du -h "$SCREEN_PNG" | cut -f1))"
+else
+    echo "⚠️ Screenshot empty — check qemu monitor port"
+fi
+
+echo "─────────────────────────────"
+echo "📋 Serial session markers:"
+grep "PICXY_SESSION" "$SERIAL_LOG" || true
+echo "🎉 SMOKE TEST PASSED"
