@@ -114,6 +114,14 @@ Grab the latest installable ISO from
 flash it, boot it, run `archinstall`. Full guide in
 [`documentation/INSTALL.md`](documentation/INSTALL.md).
 
+## 📸 Screenshots
+
+> 🔄 Auto-updated by CI from the latest verified QEMU build.
+
+![PICXY Desktop — latest verified build](documentation/screenshots/latest-desktop.png)
+
+*🖥️ PICXY Desktop: monochrome wallpaper + first-generation menu bar (PICXY menu · live clock), captured from the real ISO in QEMU.*
+
 ## 🧪 Testing Strategy
 
 1. 🧪 **Unit tests** — core libraries, helpers, config parsing

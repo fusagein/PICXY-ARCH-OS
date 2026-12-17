@@ -70,6 +70,7 @@ REQUIRED_FILES=(
   "desktop/picxy-shell/picxy.desktop"
   "scripts/build-desktop.sh"
   "documentation/INSTALL.md"
+  "documentation/screenshots/latest-desktop.png"
   "packaging/RELEASE.md"
 )
 

@@ -79,17 +79,40 @@ wait_for "PICXY_SESSION_STARTED" "$SESSION_TIMEOUT" "PICXY session started (SDDM
 echo "⏳ Waiting ${PAINT_WAIT}s for the desktop to paint…"
 sleep "$PAINT_WAIT"
 
-# ─────────────────────────── stage 3: screenshot via QEMU monitor
-echo "📸 Capturing screenshot…"
-printf 'screendump %s\n' "$SCREEN_PPM" | nc -w 5 127.0.0.1 "$MONITOR_PORT" >/dev/null 2>&1 || true
-sleep 2
-if [ -s "$SCREEN_PPM" ]; then
+# ─────────────────────────── stage 3: screenshots via QEMU monitor (keep the brightest)
+echo "📸 Capturing screenshots (up to 4 tries, keep the one with content)…"
+BEST=""
+for n in 1 2 3 4; do
+    printf 'screendump %s\n' "$SCREEN_PPM" | nc -w 5 127.0.0.1 "$MONITOR_PORT" >/dev/null 2>&1 || true
+    sleep 2
+    if [ -s "$SCREEN_PPM" ]; then
+        cp "$SCREEN_PPM" "$LOG_DIR/try$n.ppm"
+        if [ -z "$BEST" ] || [ "$(stat -c%s "$LOG_DIR/try$n.ppm")" -gt "$(stat -c%s "$BEST")" ]; then
+            BEST="$LOG_DIR/try$n.ppm"
+        fi
+        # a shot over 100 KB clearly contains rendered desktop content
+        if [ "$(stat -c%s "$BEST")" -gt 100000 ]; then
+            echo "   ✅ try $n has content ($(du -h "$BEST" | cut -f1))"
+            break
+        fi
+    fi
+    echo "   ⚠️ try $n looks empty, retrying…"
+    sleep 8
+done
+
+if [ -n "$BEST" ]; then
+    cp "$BEST" "$SCREEN_PPM"
     if command -v convert >/dev/null 2>&1; then
         convert "$SCREEN_PPM" "$SCREEN_PNG" 2>/dev/null || cp "$SCREEN_PPM" "$SCREEN_PNG"
     else
         cp "$SCREEN_PPM" "$SCREEN_PNG"
     fi
-    echo "✅ Screenshot saved: $SCREEN_PNG ($(du -h "$SCREEN_PNG" | cut -f1))"
+    SIZE=$(stat -c%s "$SCREEN_PNG")
+    if [ "$SIZE" -gt 100000 ]; then
+        echo "✅ Screenshot saved: $SCREEN_PNG ($((SIZE / 1024)) KB)"
+    else
+        echo "⚠️ Screenshot is small ($SIZE B) — desktop may not have painted"
+    fi
 else
     echo "⚠️ Screenshot empty — check qemu monitor port"
 fi
