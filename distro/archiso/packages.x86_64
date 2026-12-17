@@ -39,6 +39,9 @@ libva-utils
 lib32-mesa
 lib32-vulkan-radeon
 
+# ────────────────────────────── 🖥️ BIOS boot (required by mkarchiso for bios.syslinux)
+syslinux
+
 # ────────────────────────────── 💾 Storage & filesystems
 btrfs-progs
 e2fsprogs
