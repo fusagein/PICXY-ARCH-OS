@@ -53,8 +53,7 @@ install -Dm755 "$BUILD_DIR/dock/picxy-dock"        "$AIROOTFS/usr/bin/picxy-dock
 install -Dm755 "$BUILD_DIR/installer/picxy-installer" "$AIROOTFS/usr/bin/picxy-installer"
 install -Dm755 "$ROOT/desktop/picxy-shell/picxy-session" "$AIROOTFS/usr/bin/picxy-session"
 install -Dm644 "$ROOT/desktop/picxy-shell/picxy.desktop" "$AIROOTFS/usr/share/wayland-sessions/picxy.desktop"
-install -Dm644 "$ROOT/distro/archiso/airootfs/usr/share/applications/picxy-installer.desktop" \
-               "$AIROOTFS/usr/share/applications/picxy-installer.desktop"
+# picxy-installer.desktop already lives in airootfs (usr/share/applications)
 install -Dm644 "$ROOT/desktop/picxy-shell/kwinrc"        "$AIROOTFS/root/.config/kwinrc"
 install -Dm644 "$ROOT/desktop/picxy-shell/kwinrc"        "$AIROOTFS/etc/skel/.config/kwinrc"
 install -Dm644 "$ROOT/desktop/dock/dock.favorites"       "$AIROOTFS/usr/share/picxy/dock.favorites"
