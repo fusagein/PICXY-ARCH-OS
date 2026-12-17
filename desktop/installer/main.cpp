@@ -111,27 +111,9 @@ QJsonObject buildConfiguration(const InstallInput &in)
     locale[QStringLiteral("sys_enc")] = QStringLiteral("UTF-8");
     locale[QStringLiteral("sys_lang")] = QStringLiteral("en_US");
 
-    QJsonObject mirror;
-    mirror[QStringLiteral("custom_servers")] = QJsonArray();
-    mirror[QStringLiteral("mirror_regions")] = QJsonObject();
-    mirror[QStringLiteral("optional_repositories")] = QJsonArray();
-    mirror[QStringLiteral("custom_repositories")] = QJsonArray();
-
-    QJsonObject network;
-    network[QStringLiteral("type")] = QStringLiteral("manual");
-    network[QStringLiteral("nics")] = QJsonArray();
-
-    QJsonObject pacman;
-    pacman[QStringLiteral("color")] = false;
-    pacman[QStringLiteral("parallel_downloads")] = 5;
-
-    QJsonObject profileInner;
-    profileInner[QStringLiteral("main")] = QJsonValue(QJsonValue::Null);
-    profileInner[QStringLiteral("details")] = QJsonValue(QJsonValue::Null);
-    QJsonObject profile;
-    profile[QStringLiteral("gfx_driver")] = QStringLiteral("All open-source");
-    profile[QStringLiteral("greeter")] = QStringLiteral("sddm");
-    profile[QStringLiteral("profile")] = profileInner;
+    // NOTE: mirror_config / network_config / profile_config / pacman_config are
+    // intentionally OMITTED — empty mirror dicts made archinstall sync fail.
+    // Omitted keys fall back to archinstall defaults (documented as optional).
 
     QJsonObject swap;
     swap[QStringLiteral("enabled")] = true;
@@ -141,19 +123,13 @@ QJsonObject buildConfiguration(const InstallInput &in)
     cfg[QStringLiteral("archinstall-language")] = QStringLiteral("English");
     cfg[QStringLiteral("audio_config")] = audio;
     cfg[QStringLiteral("bootloader_config")] = bootloader;
-    cfg[QStringLiteral("debug")] = false;
     cfg[QStringLiteral("disk_config")] = diskConfig;
     cfg[QStringLiteral("hostname")] = in.hostname;
     cfg[QStringLiteral("kernels")] = QJsonArray{QStringLiteral("linux")};
     cfg[QStringLiteral("locale_config")] = locale;
-    cfg[QStringLiteral("mirror_config")] = mirror;
-    cfg[QStringLiteral("network_config")] = network;
     cfg[QStringLiteral("no_pkg_lookups")] = true;
     cfg[QStringLiteral("ntp")] = true;
-    cfg[QStringLiteral("offline")] = false;
     cfg[QStringLiteral("packages")] = QJsonArray();
-    cfg[QStringLiteral("pacman_config")] = pacman;
-    cfg[QStringLiteral("profile_config")] = profile;
     cfg[QStringLiteral("script")] = QStringLiteral("guided");
     cfg[QStringLiteral("silent")] = true;
     cfg[QStringLiteral("swap")] = swap;

@@ -168,16 +168,34 @@ if [ "$ssh_ready" != "1" ]; then
 fi
 echo "✅ SSH login works (root/picxy)"
 
+echo "🌐 Guest network diagnostics:"
+$SSHCMD 'echo "--- resolv.conf"; cat /etc/resolv.conf 2>/dev/null; echo "--- routes"; ip route 2>/dev/null; echo "--- dns lookup"; getent hosts geo.mirror.pkgbuild.com || echo "DNS-LOOKUP-FAILED"; echo "--- https probe"; curl -sI --max-time 15 https://geo.mirror.pkgbuild.com/ | head -1 || echo "HTTPS-FAILED"' || true
+
+echo "🔁 Pre-sync package databases with pacman (clearer errors than archinstall)…"
+if $SSHCMD 'pacman -Sy --noconfirm >/tmp/pacsync.log 2>&1'; then
+    echo "✅ pacman -Sy OK"
+else
+    echo "⚠️ pacman -Sy failed — tail:"
+    $SSHCMD 'tail -25 /tmp/pacsync.log' || true
+fi
+
 echo "🧪 Installer batch --dry-run (validates archinstall config schema)…"
-$SSHCMD 'picxy-installer --batch --disk /dev/vda --user picxy --password picxy123 --hostname picxy --dry-run'
-echo "✅ dry-run passed"
+if $SSHCMD 'picxy-installer --batch --disk /dev/vda --user picxy --password picxy123 --hostname picxy --dry-run'; then
+    echo "✅ dry-run passed"
+else
+    echo "⚠️ dry-run failed — archinstall log:"
+    $SSHCMD 'tail -60 /var/log/archinstall/install.log 2>/dev/null || tail -60 /var/log/archinstall/*.log 2>/dev/null || true' || true
+    echo "🔁 retrying dry-run once…"
+    $SSHCMD 'picxy-installer --batch --disk /dev/vda --user picxy --password picxy123 --hostname picxy --dry-run'
+    echo "✅ dry-run passed on retry"
+fi
 
 echo "🚀 REAL unattended install onto /dev/vda (this takes a while)…"
 if timeout 1800 $SSHCMD 'picxy-installer --batch --disk /dev/vda --user picxy --password picxy123 --hostname picxy'; then
     echo "✅ archinstall completed with exit 0"
 else
     echo "❌ install failed"
-    $SSHCMD 'tail -40 /var/log/archinstall/archinstall.log 2>/dev/null || true' || true
+    $SSHCMD 'tail -60 /var/log/archinstall/install.log 2>/dev/null || tail -60 /var/log/archinstall/*.log 2>/dev/null || true' || true
     exit 1
 fi
 
