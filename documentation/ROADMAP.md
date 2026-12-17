@@ -14,7 +14,7 @@
 
 **Deliverable:** Working development foundation — ✅ **Done**
 
-## ⏳ Phase 2 — First Bootable ISO
+## ✅ Phase 2 — First Bootable ISO
 
 - [x] Configure Archiso profile (profiledef.sh, airootfs, packages, pacman.conf)
 - [x] Package lists: base + AMD graphics + networking (multilib enabled)
@@ -22,9 +22,10 @@
 - [x] Branded live environment (hostname, motd, issue, wallpaper, monochrome boot menu)
 - [x] ISO build pipeline on GitHub Actions (`iso-build.yml`, Arch container)
 - [x] QEMU boot smoke test job (serial console → login prompt)
-- [ ] ⏳ First real ISO build + smoke test green (CI run in progress)
+- [x] First real ISO build ✅ `picxy-arch-os-2026.12.17-x86_64.iso` (1.5 GB)
+- [x] QEMU smoke test green ✅ boot reached `picxy login:` (kernel 7.3.9-arch1-1)
 
-**Deliverable:** First bootable PICXY OS Alpha ISO — 🔄 in progress
+**Deliverable:** First bootable PICXY OS Alpha ISO — ✅ **Done** (2026-12-17)
 
 ## ⬜ Phase 3 — Base Desktop Session
 

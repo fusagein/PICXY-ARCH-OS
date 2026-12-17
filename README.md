@@ -85,7 +85,7 @@ PICXY-ARCH-OS/
 | Phase | Milestone | Status |
 |---|---|---|
 | 1 | 🧱 Project foundation | ✅ Done |
-| 2 | 💿 First bootable Alpha ISO | 🔄 In progress |
+| 2 | 💿 First bootable Alpha ISO | ✅ Done |
 | 3 | 🖥️ Base desktop session (KWin/Wayland) | ⬜ Pending |
 | 4 | 🧩 Core macOS-inspired interface | ⬜ Pending |
 | 5 | 🪟 Advanced desktop (Finder, Mission Control, …) | ⬜ Pending |
@@ -104,7 +104,7 @@ All builds run on **GitHub Actions runners** — this workspace only sends comma
 | Workflow | Purpose | Trigger |
 |---|---|---|
 | ⚡ `ci.yml` | Structure validation · shell syntax checks · test suite | every push |
-| 💿 `iso-build.yml` | Archiso ISO generation + checksums | Phase 2 |
+| 💿 `iso-build.yml` | Archiso ISO generation + checksums + **QEMU boot smoke test** | pushes touching `distro/**` |
 
 ## 🧪 Testing Strategy
 
