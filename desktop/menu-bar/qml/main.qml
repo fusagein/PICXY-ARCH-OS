@@ -64,13 +64,13 @@ Window {
                 id: clock
                 color: "#E0E0E0"
                 font.pixelSize: 12
-                text: Qt.formatTime(new Date(), "ddd d MMM   hh:mm")
+                text: Qt.formatDateTime(new Date(), "ddd d MMM  hh:mm")
 
                 Timer {
                     interval: 1000
                     running: true
                     repeat: true
-                    onTriggered: clock.text = Qt.formatTime(new Date(), "ddd d MMM   hh:mm")
+                    onTriggered: clock.text = Qt.formatDateTime(new Date(), "ddd d MMM  hh:mm")
                 }
             }
         }

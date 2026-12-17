@@ -86,12 +86,12 @@ PICXY-ARCH-OS/
 |---|---|---|
 | 1 | 🧱 Project foundation | ✅ Done |
 | 2 | 💿 First bootable Alpha ISO | ✅ Done |
-| 3 | 🖥️ Base desktop session (KWin/Wayland) | ⬜ Pending |
-| 4 | 🧩 Core macOS-inspired interface | ⬜ Pending |
+| 3 | 🖥️ Base desktop session (KWin/Wayland) | ✅ Done |
+| 4 | 🧩 Core macOS-inspired interface | 🔄 In progress (menu bar shipped) |
 | 5 | 🪟 Advanced desktop (Finder, Mission Control, …) | ⬜ Pending |
 | 6 | 📱 System application suite | ⬜ Pending |
 | 7 | 🎮 Gaming & creator environment | ⬜ Pending |
-| 8 | 🧭 Installer & recovery | ⬜ Pending |
+| 8 | 🧭 Installer & recovery | 🔄 In progress (archinstall path ready) |
 | 9 | 🧪 Complete testing campaign | ⬜ Pending |
 | 10 | 🚀 PICXY OS 1.0 stable release | ⬜ Pending |
 
@@ -103,8 +103,16 @@ All builds run on **GitHub Actions runners** — this workspace only sends comma
 
 | Workflow | Purpose | Trigger |
 |---|---|---|
-| ⚡ `ci.yml` | Structure validation · shell syntax checks · test suite | every push |
-| 💿 `iso-build.yml` | Archiso ISO generation + checksums + **QEMU boot smoke test** | pushes touching `distro/**` |
+| ⚡ `ci.yml` | Structure validation · shell syntax checks · test suite · desktop compile | every push |
+| 💿 `iso-build.yml` | Archiso ISO generation + checksums + **QEMU boot + desktop smoke test** | pushes touching `distro/**`, `desktop/**` |
+| 🚀 `iso-build.yml` (release) | Builds, verifies, then **publishes a GitHub Release with the ISO** | pushing a `v*` tag |
+
+## 📥 Download
+
+Grab the latest installable ISO from
+**[Releases](https://github.com/fusagein/PICXY-ARCH-OS/releases)** —
+flash it, boot it, run `archinstall`. Full guide in
+[`documentation/INSTALL.md`](documentation/INSTALL.md).
 
 ## 🧪 Testing Strategy
 

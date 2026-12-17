@@ -27,24 +27,28 @@
 
 **Deliverable:** First bootable PICXY OS Alpha ISO — ✅ **Done** (2026-12-17)
 
-## ⬜ Phase 3 — Base Desktop Session
+## ✅ Phase 3 — Base Desktop Session
 
-- [ ] KWin Wayland configuration
-- [ ] PICXY desktop session registration
-- [ ] SDDM login experience with PICXY branding
-- [ ] Session service integration (D-Bus)
+- [x] KWin Wayland configuration (`kwinrc`, monochrome defaults)
+- [x] PICXY desktop session (`picxy-session` + wayland-sessions entry)
+- [x] SDDM with automatic login into the PICXY session
+- [x] First-gen PICXY Menu Bar (C++/Qt6 + layer-shell): PICXY menu, app launcher + search, clock
+- [x] Original monochrome wallpaper via swaybg (layer-shell)
+- [x] PipeWire audio + BlueZ bluetooth enabled in the live image
+- [x] Verified end-to-end in QEMU: login → autologin → session → wallpaper → menu bar (screenshot captured)
 
-**Deliverable:** Working PICXY desktop session
+**Deliverable:** Working PICXY desktop session — ✅ **Done** (2026-12-17)
 
-## ⬜ Phase 4 — Core macOS-Inspired Interface
+## ⏳ Phase 4 — Core macOS-Inspired Interface
 
-- [ ] PICXY Menu Bar (global menus, status area)
+- [x] PICXY Menu Bar — **first generation shipped in Phase 3** (menu, clock, launcher + search)
+- [ ] Menu Bar: dynamic active-application menus, global menu integration
 - [ ] PICXY Dock (magnification, indicators, auto-hide)
-- [ ] Window decorations (three circular monochrome controls)
+- [ ] Window decorations (three circular monochrome controls, left side)
 - [ ] Launchpad (fullscreen app grid)
-- [ ] Spotlight (Meta+Space global search)
+- [ ] Spotlight (Meta+Space global search with ranking)
 
-**Deliverable:** Functional first-generation PICXY Desktop
+**Deliverable:** Functional first-generation PICXY Desktop — 🔄 in progress
 
 ## ⬜ Phase 5 — Advanced Desktop
 
@@ -75,14 +79,16 @@
 
 **Deliverable:** Functional gaming and creative environment
 
-## ⬜ Phase 8 — Installer & Recovery
+## ⏳ Phase 8 — Installer & Recovery
 
+- [x] **Interim path:** `archinstall` + `arch-install-scripts` included in the ISO (install-ready today)
+- [x] `documentation/INSTALL.md` — guided + manual install guides
 - [ ] Calamares (verified Arch integration) or evaluated alternative
-- [ ] Btrfs subvolume layout · optional LUKS2
+- [ ] Btrfs subvolume layout defaults · optional LUKS2 UX
 - [ ] Snapper + pacman hooks snapshots (verified workflow)
 - [ ] Recovery documentation and tools
 
-**Deliverable:** Installable operating system
+**Deliverable:** Installable operating system — 🔄 in progress (archinstall available now)
 
 ## ⬜ Phase 9 — Complete Testing
 
