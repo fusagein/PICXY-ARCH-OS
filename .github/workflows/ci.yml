@@ -1,0 +1,30 @@
+name: ⚡ PICXY CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: 🧪 Structure & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🔍 Validate environment
+        run: bash scripts/validate-env.sh
+
+      - name: 📂 Check repository structure
+        run: bash scripts/check-structure.sh
+
+      - name: 🧪 Run test suite
+        run: bash tests/run-tests.sh
+
+      - name: 🐚 ShellCheck static analysis
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          shellcheck -S warning scripts/*.sh tests/*.sh || true

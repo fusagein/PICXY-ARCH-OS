@@ -1,0 +1,34 @@
+# 🚫 Build outputs
+out/
+build/
+dist/
+*.iso
+*.iso.sha256
+*.img
+
+# 📝 Logs
+*.log
+logs/
+
+# 🗜️ Archives
+*.tar
+*.tar.gz
+*.tar.zst
+*.squashfs
+
+# 🧰 Tooling caches
+.cache/
+__pycache__/
+*.pyc
+node_modules/
+
+# 🔐 Credentials — never commit
+*.pem
+*.key
+.env
+.env.*
+
+# 🖥️ Editors
+.vscode/
+.idea/
+*.swp
