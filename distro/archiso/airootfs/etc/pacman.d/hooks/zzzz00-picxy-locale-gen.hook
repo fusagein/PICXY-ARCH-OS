@@ -1,0 +1,10 @@
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = glibc
+
+[Action]
+Description = PICXY: generating locales…
+When = PostTransaction
+Exec = /usr/bin/locale-gen

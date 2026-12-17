@@ -20,4 +20,7 @@ kernel_params_x86_64="console=ttyS0,115200n8"
 file_permissions=(
   ["/etc/shadow"]="0:0:400"
   ["/root"]="0:0:750"
+  # 🖥️ archiso forces 644 on airootfs files — binaries must be declared here
+  ["/usr/bin/picxy-session"]="0:0:755"
+  ["/usr/bin/picxy-menubar"]="0:0:755"
 )
