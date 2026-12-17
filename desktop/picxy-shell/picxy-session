@@ -9,7 +9,13 @@ export QT_QPA_PLATFORM=wayland
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 
 # 🔎 helper: talk to the serial console for automated smoke tests
-say() { echo "$1" > /dev/ttyS0 2>/dev/null || true; }
+#     writes via kernel console + kmsg + ttyS0 + journal (belt and suspenders)
+say() {
+    echo "$1" > /dev/console 2>/dev/null || true
+    echo "<4>$1" > /dev/kmsg 2>/dev/null || true
+    echo "$1" > /dev/ttyS0 2>/dev/null || true
+    logger -t picxy-session "$1" 2>/dev/null || true
+}
 
 say "PICXY_SESSION_BOOT pid=$$"
 

@@ -1,0 +1,21 @@
+[Unit]
+Description=PICXY live diagnostics dump (serial console only)
+After=display-manager.service
+Wants=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'sleep 35; { \
+  echo "===== PICXY DIAGNOSE ====="; \
+  echo "--- wayland-sessions ---"; ls -la /usr/share/wayland-sessions/ 2>&1; \
+  echo "--- sddm autologin config ---"; cat /etc/sddm.conf.d/00-picxy.conf 2>&1; \
+  echo "--- sddm.log ---"; cat /var/log/sddm.log 2>&1; \
+  echo "--- systemctl status sddm ---"; systemctl status sddm --no-pager -l 2>&1 | head -40; \
+  echo "--- journalctl -u sddm (tail) ---"; journalctl -u sddm -b --no-pager 2>&1 | tail -50; \
+  echo "--- key processes ---"; ps aux 2>&1 | grep -E "kwin|sddm|picxy|swaybg|Xorg|greet" | grep -v grep; \
+  echo "--- picxy session logs ---"; tail -20 /tmp/picxy-kwin.log 2>&1; tail -20 /tmp/picxy-menubar.log 2>&1; tail -10 /tmp/picxy-swaybg.log 2>&1; \
+  echo "===== END DIAGNOSE ====="; } > /dev/console'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
