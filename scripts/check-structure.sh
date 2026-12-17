@@ -66,6 +66,8 @@ REQUIRED_FILES=(
   "distro/archiso/airootfs/usr/bin/picxy-temp"
   "distro/archiso/airootfs/etc/systemd/system/picxy-thermal.service"
   "distro/archiso/airootfs/etc/systemd/system/picxy-nbfc.service"
+  "distro/archiso/airootfs/usr/bin/picxy-hyprland"
+  "distro/archiso/airootfs/usr/share/wayland-sessions/picxy-hyprland.desktop"
   "branding/wallpapers/picxy-default.png"
   "desktop/hyprland/hyprland.conf"
   "desktop/hyprland/hyprpaper.conf"

@@ -1,0 +1,20 @@
+#!/bin/sh
+# 🖤 PICXY Hyprland session wrapper — captures ALL output for diagnosis.
+# Bypasses the packaged start-hyprland so nothing is swallowed.
+export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-Hyprland}"
+export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}"
+export XDG_SESSION_DESKTOP="${XDG_SESSION_DESKTOP:-Hyprland}"
+
+{
+    echo "=== picxy-hyprland wrapper start: $(date -u) ==="
+    echo "user=$(id -u) XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR"
+    echo "WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-<unset>} DISPLAY=${DISPLAY:-<unset>}"
+    echo "--- /dev/dri ---"
+    ls -la /dev/dri/ 2>&1
+    echo "--- env (filtered) ---"
+    env | grep -E '^(XDG|WAYLAND|DISPLAY|AQ_|HYPRLAND)' 2>&1
+} >>/tmp/picxy-hyprland.log 2>&1
+
+exec >>/tmp/picxy-hyprland.log 2>&1
+echo "--- exec /usr/bin/Hyprland ---"
+exec /usr/bin/Hyprland

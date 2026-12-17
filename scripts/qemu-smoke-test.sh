@@ -35,7 +35,7 @@ SSH_PORT="${PICXY_SSH_PORT:-2222}"
 qemu-system-x86_64 \
   -machine q35,accel=tcg \
   -m 3072 -smp 2 \
-  -vga std \
+  -vga virtio \
   -cdrom "$ISO" \
   -boot d \
   -drive "file=$TEST_DISK,if=virtio,format=raw,cache=none" \

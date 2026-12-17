@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=PICXY Hyprland
+Comment=PICXY ARCH OS — Hyprland rice session (logged to /tmp/picxy-hyprland.log)
+Exec=/usr/bin/picxy-hyprland
+Type=Application
+DesktopNames=Hyprland

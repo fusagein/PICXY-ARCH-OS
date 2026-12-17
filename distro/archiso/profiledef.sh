@@ -23,4 +23,5 @@ file_permissions=(
   # 🖥️ archiso forces 644 on airootfs files — binaries must be declared here
   ["/usr/bin/picxy-installer"]="0:0:755"
   ["/usr/bin/picxy-temp"]="0:0:755"
+  ["/usr/bin/picxy-hyprland"]="0:0:755"
 )
