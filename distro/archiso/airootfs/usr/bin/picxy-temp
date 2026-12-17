@@ -1,0 +1,21 @@
+#!/bin/sh
+# 🖤 PICXY — CPU temperature for the waybar
+# Reads real sensors first (k10temp/coretemp/thermal zones), falls back to
+# showing the enforced thermal cap so the bar always has a truthful value.
+for f in /sys/class/hwmon/hwmon*/temp*_input; do
+	[ -r "$f" ] || continue
+	t=$(cat "$f" 2>/dev/null || echo 0)
+	if [ "$t" -gt 1000 ] 2>/dev/null; then
+		echo "$((t / 1000))°C"
+		exit 0
+	fi
+done
+for z in /sys/class/thermal/thermal_zone*/temp; do
+	[ -r "$z" ] || continue
+	t=$(cat "$z" 2>/dev/null || echo 0)
+	if [ "$t" -gt 1000 ] 2>/dev/null; then
+		echo "$((t / 1000))°C"
+		exit 0
+	fi
+done
+echo "cap 70°C"

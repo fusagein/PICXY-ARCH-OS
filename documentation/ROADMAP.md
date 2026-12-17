@@ -29,26 +29,23 @@
 
 ## ✅ Phase 3 — Base Desktop Session
 
-- [x] KWin Wayland configuration (`kwinrc`, monochrome defaults)
-- [x] PICXY desktop session (`picxy-session` + wayland-sessions entry)
-- [x] SDDM with automatic login into the PICXY session
-- [x] First-gen PICXY Menu Bar (C++/Qt6 + layer-shell): PICXY menu, app launcher + search, clock
-- [x] Original monochrome wallpaper via swaybg (layer-shell)
+- [x] ~~KWin session (macOS shell era)~~ — **superseded by the Hyprland pivot (2026-12-17)**
+- [x] SDDM with automatic login (now into **Hyprland**)
 - [x] PipeWire audio + BlueZ bluetooth enabled in the live image
-- [x] Verified end-to-end in QEMU: login → autologin → session → wallpaper → menu bar (screenshot captured)
+- [x] Debug SSH on the live medium (root/picxy) for automated testing
 
-**Deliverable:** Working PICXY desktop session — ✅ **Done** (2026-12-17)
+**Deliverable:** Working desktop session — ✅ **Done** (KWin era, replaced by Hyprland)
 
-## ⏳ Phase 4 — Core macOS-Inspired Interface
+## ✅ Phase 4 — Hyprland Rice (replaces the macOS shell)
 
-- [x] PICXY Menu Bar — **first generation shipped in Phase 3** (menu, clock, launcher + search)
-- [ ] Menu Bar: dynamic active-application menus, global menu integration
-- [ ] PICXY Dock (magnification, indicators, auto-hide)
-- [ ] Window decorations (three circular monochrome controls, left side)
-- [ ] Launchpad (fullscreen app grid)
-- [ ] Spotlight (Meta+Space global search with ranking)
+- [x] **Hyprland** compositor session (SDDM autologin)
+- [x] **Waybar** — workspaces · volume · brightness · battery · **CPU temperature** · layout · clock
+- [x] **Fuzzel** app launcher · **foot** terminal · **hyprpaper** wallpaper (warm dark/beige rice)
+- [x] Rice reference: [unixporn 1b7z7ll](https://dotfiles.lol/rices/reddit-1b7z7ll) (tobiaisu's dotfiles, adapted)
+- [x] Hardware control: **ryzenadj** locks CPU Tctl at **70 °C**, **NBFC** fan-control tooling, lm_sensors
+- [ ] Advanced desktop extras (launcher, lock screen, notification center)
 
-**Deliverable:** Functional first-generation PICXY Desktop — 🔄 in progress
+**Deliverable:** Functional Hyprland desktop — ✅ **Done** (2026-12-17)
 
 ## ⬜ Phase 5 — Advanced Desktop
 
@@ -81,14 +78,15 @@
 
 ## ⏳ Phase 8 — Installer & Recovery
 
-- [x] **Interim path:** `archinstall` + `arch-install-scripts` included in the ISO (install-ready today)
+- [x] `archinstall` + `arch-install-scripts` included in the ISO
 - [x] `documentation/INSTALL.md` — guided + manual install guides
-- [ ] Calamares (verified Arch integration) or evaluated alternative
+- [x] **PICXY Installer** — one-click Qt6 GUI that generates archinstall config + runs it silently
+- [x] CI smoke: SSH into the live VM → installer `--dry-run` → **real install onto a blank disk** → verify desktop binaries
 - [ ] Btrfs subvolume layout defaults · optional LUKS2 UX
 - [ ] Snapper + pacman hooks snapshots (verified workflow)
 - [ ] Recovery documentation and tools
 
-**Deliverable:** Installable operating system — 🔄 in progress (archinstall available now)
+**Deliverable:** Installable operating system — 🔄 in progress (GUI installer in CI validation)
 
 ## ⬜ Phase 9 — Complete Testing
 

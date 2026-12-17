@@ -1,7 +1,7 @@
 # 🖥️ PICXY ARCH OS
 
 > **An original Arch Linux-based personal desktop operating system.**
-> macOS-inspired interaction & layout · strict monochrome identity · engineered for the HP EliteBook 845 G8.
+> Hyprland rice (warm dark & beige) · strict monochrome app identity · engineered for the HP EliteBook 845 G8.
 
 ![Base]()
 ![Desktop]()
@@ -34,12 +34,12 @@ tooling, update system, and recovery story — while keeping Arch Linux reliabil
 | Layer | Technology |
 |---|---|
 | 🐧 Base system | Arch Linux · systemd · pacman · mkinitcpio · UEFI · linux + linux-lts |
-| 🖥️ Display | Wayland · **KWin** compositor · AMDGPU · Mesa · RADV · VA-API |
-| 🧱 Desktop shell | **PICXY Desktop** — Qt 6 · QML · C++ · Rust services · D-Bus · KF6/KIO |
+| 🖥️ Display | Wayland · **Hyprland** compositor · AMDGPU · Mesa · RADV · VA-API |
+| 🧱 Desktop shell | **Hyprland rice** — Waybar (CPU temp) · Fuzzel · foot · hyprpaper · Qt 6 installer |
 | 🔊 Media | PipeWire · WirePlumber |
 | 🌐 Connectivity | NetworkManager · BlueZ · libinput |
 | 📦 Packages | pacman (system of record) · Flatpak · optional AUR |
-| 💿 ISO & install | Archiso profile · Calamares installer *(to be verified)* |
+| 💿 ISO & install | Archiso profile · **PICXY Installer** (one-click GUI around archinstall) |
 | 🔒 Security | verified signatures · polkit · least privilege · firewall · optional LUKS2 |
 
 ## 🎨 Design Identity
@@ -68,7 +68,7 @@ tooling, update system, and recovery story — while keeping Arch Linux reliabil
 ```text
 PICXY-ARCH-OS/
 ├── distro/            # 💿 Archiso profile, packages, base configuration, boot
-├── desktop/           # 🖥️ PICXY shell: menu bar, dock, finder, spotlight, …
+├── desktop/           # 🖥️ Hyprland rice configs + PICXY GUI installer
 ├── services/          # ⚙️ session, power, hardware, update, search services
 ├── applications/      # 📱 settings, store, gaming hub, monitor, welcome, recovery
 ├── installer/         # 🧭 Calamares / installer integration
@@ -86,12 +86,12 @@ PICXY-ARCH-OS/
 |---|---|---|
 | 1 | 🧱 Project foundation | ✅ Done |
 | 2 | 💿 First bootable Alpha ISO | ✅ Done |
-| 3 | 🖥️ Base desktop session (KWin/Wayland) | ✅ Done |
-| 4 | 🧩 Core macOS-inspired interface | 🔄 In progress (menu bar shipped) |
-| 5 | 🪟 Advanced desktop (Finder, Mission Control, …) | ⬜ Pending |
+| 3 | 🖥️ Base desktop session (Hyprland/Wayland) | ✅ Done |
+| 4 | 🧩 Hyprland rice (Waybar · Fuzzel · foot · temp bar) | ✅ Done |
+| 5 | 🪟 Advanced desktop (launcher, lock screen, …) | ⬜ Pending |
 | 6 | 📱 System application suite | ⬜ Pending |
 | 7 | 🎮 Gaming & creator environment | ⬜ Pending |
-| 8 | 🧭 Installer & recovery | 🔄 In progress (archinstall path ready) |
+| 8 | 🧭 Installer & recovery | 🔄 In progress (GUI + real-install CI test) |
 | 9 | 🧪 Complete testing campaign | ⬜ Pending |
 | 10 | 🚀 PICXY OS 1.0 stable release | ⬜ Pending |
 
@@ -111,8 +111,8 @@ All builds run on **GitHub Actions runners** — this workspace only sends comma
 
 Grab the latest installable ISO from
 **[Releases](https://github.com/fusagein/PICXY-ARCH-OS/releases)** —
-flash it, boot it, run `archinstall`. Full guide in
-[`documentation/INSTALL.md`](documentation/INSTALL.md).
+flash it, boot it, click **Install PICXY** in the bar (one-click GUI, no commands).
+Full guide in [`documentation/INSTALL.md`](documentation/INSTALL.md).
 
 ## 📸 Screenshots
 
@@ -120,7 +120,7 @@ flash it, boot it, run `archinstall`. Full guide in
 
 ![PICXY Desktop — latest verified build](documentation/screenshots/latest-desktop.png)
 
-*🖥️ PICXY Desktop: monochrome wallpaper + first-generation menu bar (PICXY menu · live clock), captured from the real ISO in QEMU.*
+*🖥️ PICXY Desktop: Hyprland rice — warm dark wallpaper, Waybar with CPU temperature, captured from the real ISO in QEMU.*
 
 ## 🧪 Testing Strategy
 

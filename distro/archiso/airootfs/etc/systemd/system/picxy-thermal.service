@@ -1,0 +1,11 @@
+[Unit]
+Description=Lock CPU temperature at 70°C (ryzenadj Tctl limit)
+ConditionPathExists=/usr/bin/ryzenadj
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c '/usr/bin/ryzenadj --tctl-temp=70 || echo "picxy-thermal: no AMD SMU here — the 70°C cap applies on real Ryzen hardware"'
+
+[Install]
+WantedBy=multi-user.target

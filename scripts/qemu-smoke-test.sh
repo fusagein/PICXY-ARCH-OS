@@ -57,8 +57,8 @@ wait_for() { # <pattern> <timeout_s> <label>
             echo "✅ $label (after ~${elapsed}s)"
             return 0
         fi
-        if grep -q "PICXY_SESSION_FAIL" "$SERIAL_LOG" 2>/dev/null; then
-            echo "❌ $label — session reported failure"
+        if grep -qE "PICXY_[A-Z_]*FAIL" "$SERIAL_LOG" 2>/dev/null; then
+            echo "❌ $label — desktop reported failure"
             tail -30 "$SERIAL_LOG"
             return 1
         fi
@@ -79,8 +79,9 @@ wait_for() { # <pattern> <timeout_s> <label>
 # ─────────────────────────── stage 1: kernel + login prompt
 wait_for "login:" "$LOGIN_TIMEOUT" "Login prompt reached"
 
-# ─────────────────────────── stage 2: SDDM autologin → PICXY session
-wait_for "PICXY_SESSION_STARTED" "$SESSION_TIMEOUT" "PICXY session started (SDDM→KWin→menubar)"
+# ─────────────────────────── stage 2: SDDM autologin → Hyprland → waybar
+wait_for "PICXY_HYPRLAND_STARTED" "$SESSION_TIMEOUT" "Hyprland session started (SDDM→Hyprland)"
+wait_for "PICXY_WAYBAR_OK" "$SESSION_TIMEOUT" "waybar up (with CPU temperature module)"
 
 # give the compositor, wallpaper and menu bar time to paint
 echo "⏳ Waiting ${PAINT_WAIT}s for the desktop to paint…"
@@ -186,5 +187,5 @@ echo "✅ installed system contains PICXY desktop binaries"
 
 echo "─────────────────────────────"
 echo "📋 Serial session markers:"
-grep "PICXY_SESSION\|PICXY_HEALTH" "$SERIAL_LOG" || true
+grep "PICXY_HYPRLAND\|PICXY_WAYBAR" "$SERIAL_LOG" || true
 echo "🎉 SMOKE TEST PASSED (desktop + screenshot + real install)"

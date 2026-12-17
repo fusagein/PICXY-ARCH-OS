@@ -39,18 +39,33 @@ libva-utils
 lib32-mesa
 lib32-vulkan-radeon
 
-# ────────────────────────────── 🖥️ Desktop session (Phase 3)
-kwin
+# ────────────────────────────── 🖥️ Desktop session — Hyprland rice
+hyprland
+xdg-desktop-portal-hyprland
+waybar
+fuzzel
+hyprpaper
+grim
+slurp
+brightnessctl
 sddm
 xorg-server
+xorg-xwayland
 qt6-declarative
 qt6-wayland
-layer-shell-qt
-swaybg
-xorg-xwayland
 foot
-kcalc
 noto-fonts
+ttf-liberation
+lm_sensors
+neovim
+
+# ────────────────────────────── 🌡️ Hardware control (HP EliteBook 845 G8)
+# nbfc-linux fan control runtime deps (ryzenadj ships as a static binary)
+acpica
+acpi_call
+libxml2
+lua
+stress-ng
 
 # ────────────────────────────── 🔊 Audio & 📶 Bluetooth
 pipewire

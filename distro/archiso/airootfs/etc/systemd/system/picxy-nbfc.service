@@ -1,0 +1,12 @@
+[Unit]
+Description=NBFC laptop fan control (starts with auto-detected config if any)
+ConditionPathExists=/usr/bin/nbfc
+After=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c '/usr/bin/nbfc config --auto 2>/dev/null || true; /usr/bin/nbfc start || echo "picxy-nbfc: no config for this model yet — firmware fan curve stays in charge (safe)"'
+
+[Install]
+WantedBy=multi-user.target

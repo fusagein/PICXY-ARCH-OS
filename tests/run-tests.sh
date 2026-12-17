@@ -19,14 +19,6 @@ while IFS= read -r script; do
   fi
 done < <(find "$ROOT/scripts" "$ROOT/tests" -name '*.sh' 2>/dev/null)
 
-# 1️⃣.5 Session script syntax (extension-less bash file)
-step "Session script syntax (picxy-session)"
-if bash -n "$ROOT/desktop/picxy-shell/picxy-session" 2>/dev/null; then
-  ok "syntax: desktop/picxy-shell/picxy-session"
-else
-  bad "syntax: desktop/picxy-shell/picxy-session"
-fi
-
 # 2️⃣ Executable bits on scripts
 step "Executable bits"
 for script in "$ROOT"/scripts/*.sh "$ROOT"/tests/*.sh; do

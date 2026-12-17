@@ -1,6 +1,0 @@
-# 🖤 PICXY Dock — pinned applications
-# One entry per line: desktop file id (e.g. "org.kde.kcalc") or app name.
-# Lines starting with # are ignored. First non-empty file wins:
-#   ~/.config/picxy/dock.favorites  →  /usr/share/picxy/dock.favorites
-foot
-kcalc

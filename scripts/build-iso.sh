@@ -31,8 +31,12 @@ fi
 bash "$ROOT/scripts/check-structure.sh"
 
 # 2️⃣.5 Build PICXY desktop components into the airootfs
-echo "2️⃣.5 Building PICXY desktop (menu bar + session)…"
+echo "2️⃣.5 Building PICXY desktop (installer + Hyprland rice)…"
 bash "$ROOT/scripts/build-desktop.sh"
+
+# 2️⃣.6 Fetch hardware control tools into the airootfs
+echo "2️⃣.6 Installing hardware tools (ryzenadj + nbfc)…"
+bash "$ROOT/scripts/build-hwtools.sh"
 
 # 3️⃣ Prepare isolated work/output directories
 echo "3️⃣ Preparing isolated directories..."

@@ -21,8 +21,6 @@ file_permissions=(
   ["/etc/shadow"]="0:0:400"
   ["/root"]="0:0:750"
   # 🖥️ archiso forces 644 on airootfs files — binaries must be declared here
-  ["/usr/bin/picxy-session"]="0:0:755"
-  ["/usr/bin/picxy-menubar"]="0:0:755"
-  ["/usr/bin/picxy-dock"]="0:0:755"
   ["/usr/bin/picxy-installer"]="0:0:755"
+  ["/usr/bin/picxy-temp"]="0:0:755"
 )

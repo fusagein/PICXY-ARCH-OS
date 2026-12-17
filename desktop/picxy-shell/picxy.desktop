@@ -1,7 +1,0 @@
-[Desktop Entry]
-Name=PICXY Desktop
-Comment=PICXY ARCH OS Wayland session (KWin based)
-Exec=/usr/bin/picxy-session
-Type=Application
-DesktopNames=PICXY
-X-GDM-SessionRegisters=true
