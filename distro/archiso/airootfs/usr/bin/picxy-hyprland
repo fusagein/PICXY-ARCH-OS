@@ -16,5 +16,6 @@ export XDG_SESSION_DESKTOP="${XDG_SESSION_DESKTOP:-Hyprland}"
 } >>/tmp/picxy-hyprland.log 2>&1
 
 exec >>/tmp/picxy-hyprland.log 2>&1
-echo "--- exec /usr/bin/Hyprland ---"
-exec /usr/bin/Hyprland
+echo "--- exec /usr/bin/Hyprland --i-am-really-stupid ---"
+# Live medium autologins as root; Hyprland refuses superuser without this flag.
+exec /usr/bin/Hyprland --i-am-really-stupid
