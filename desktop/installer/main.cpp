@@ -122,6 +122,9 @@ QJsonObject buildConfiguration(const InstallInput &in)
     };
     QJsonArray bootFlags;
     bootFlags.append(QStringLiteral("boot"));
+    // archinstall's get_efi_partition() requires the ESP flag on UEFI boots
+    // ("boot" alone raised "Could not detect efi partition" at grub-install)
+    bootFlags.append(QStringLiteral("esp"));
     QJsonArray noFlags;
 
     QJsonObject device;
