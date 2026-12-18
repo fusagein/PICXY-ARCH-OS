@@ -191,7 +191,7 @@ QJsonObject buildConfiguration(const InstallInput &in)
         QStringLiteral("hyprpaper"), QStringLiteral("grim"), QStringLiteral("slurp"),
         QStringLiteral("brightnessctl"), QStringLiteral("xorg-xwayland"),
         QStringLiteral("noto-fonts"), QStringLiteral("ttf-liberation"),
-        QStringLiteral("lm_sensors"), QStringLiteral("ryzenadj"),
+        QStringLiteral("lm_sensors"),
         QStringLiteral("acpica"), QStringLiteral("acpi_call"),
         QStringLiteral("neovim"), QStringLiteral("git"),
     };
@@ -285,6 +285,7 @@ int runBatch(const InstallInput &in)
             "install -Dm755 /usr/bin/picxy-hyprland  $T/usr/bin/picxy-hyprland; "
             "install -Dm755 /usr/bin/picxy-temp      $T/usr/bin/picxy-temp; "
             "command -v nbfc >/dev/null && install -Dm755 /usr/bin/nbfc $T/usr/bin/nbfc || true; "
+            "command -v ryzenadj >/dev/null && install -Dm755 /usr/bin/ryzenadj $T/usr/bin/ryzenadj || true; "
             "mkdir -p $T/root/.config $T/etc/skel/.config $T/home/%1/.config; "
             "for d in hypr waybar foot fuzzel; do "
             "  cp -r /root/.config/$d $T/root/.config/ 2>/dev/null || true; "
