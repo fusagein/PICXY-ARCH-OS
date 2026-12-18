@@ -17,5 +17,7 @@ export XDG_SESSION_DESKTOP="${XDG_SESSION_DESKTOP:-Hyprland}"
 
 exec >>/tmp/picxy-hyprland.log 2>&1
 echo "--- exec /usr/bin/Hyprland --i-am-really-stupid ---"
+# Smoke-test marker BEFORE launch (config-independent, written to serial console)
+echo "PICXY_HYPRLAND_STARTED" > /dev/ttyS0 2>/dev/null || true
 # Live medium autologins as root; Hyprland refuses superuser without this flag.
 exec /usr/bin/Hyprland --i-am-really-stupid

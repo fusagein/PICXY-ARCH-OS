@@ -70,6 +70,7 @@ REQUIRED_FILES=(
   "distro/archiso/airootfs/usr/share/wayland-sessions/picxy-hyprland.desktop"
   "branding/wallpapers/picxy-default.png"
   "desktop/hyprland/hyprland.conf"
+  "desktop/hyprland/hyprland.lua"
   "desktop/hyprland/hyprpaper.conf"
   "desktop/hyprland/wallpaper.png"
   "desktop/hyprland/waybar/config"

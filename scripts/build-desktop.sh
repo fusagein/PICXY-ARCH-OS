@@ -32,6 +32,7 @@ install -Dm755 "$BUILD_DIR/installer/picxy-installer" "$AIROOTFS/usr/bin/picxy-i
 for DEST in "$AIROOTFS/root/.config" "$AIROOTFS/etc/skel/.config"; do
   mkdir -p "$DEST/hypr" "$DEST/waybar" "$DEST/fuzzel" "$DEST/foot"
   cp "$ROOT/desktop/hyprland/hyprland.conf"  "$DEST/hypr/"
+  cp "$ROOT/desktop/hyprland/hyprland.lua"   "$DEST/hypr/"
   cp "$ROOT/desktop/hyprland/hyprpaper.conf" "$DEST/hypr/"
   cp "$ROOT/desktop/hyprland/wallpaper.png"  "$DEST/hypr/"
   cp "$ROOT/desktop/hyprland/waybar/config"  "$DEST/waybar/config"
