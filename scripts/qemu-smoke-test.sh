@@ -43,10 +43,23 @@ ssh_dump() { # best-effort pull of in-guest logs over SSH
              echo "== waybar log =="; tail -20 /tmp/picxy-waybar.log 2>&1' || echo "(SSH dump unavailable)"
 }
 
+# UEFI boot (OVMF) — matches real hardware and the fat32 /boot layout;
+# systemd-boot/grub both need a firmware environment, QEMU defaults to BIOS.
+OVMF_CODE="/usr/share/OVMF/OVMF_CODE.fd"
+OVMF_VARS_SRC="/usr/share/OVMF/OVMF_VARS.fd"
+if [ ! -f "$OVMF_CODE" ]; then
+  OVMF_CODE="/usr/share/ovmf/OVMF_CODE.fd"
+  OVMF_VARS_SRC="/usr/share/ovmf/OVMF_VARS.fd"
+fi
+OVMF_VARS="$LOG_DIR/OVMF_VARS.fd"
+cp "$OVMF_VARS_SRC" "$OVMF_VARS"
+
 qemu-system-x86_64 \
   -machine q35,accel=tcg \
   -m 3072 -smp 2 \
   -vga virtio \
+  -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
+  -drive "if=pflash,format=raw,file=$OVMF_VARS" \
   -cdrom "$ISO" \
   -boot d \
   -drive "file=$TEST_DISK,if=virtio,format=raw,cache=none" \
@@ -214,6 +227,7 @@ if timeout 1800 $SSHCMD 'picxy-installer --batch --disk /dev/vda --user picxy --
 else
     echo "❌ install failed"
     $SSHCMD 'tail -60 /var/log/archinstall/install.log 2>/dev/null || tail -60 /var/log/archinstall/*.log 2>/dev/null || true' || true
+    $SSHCMD 'echo "== lsblk =="; lsblk -f; echo "== findmnt =="; findmnt | grep -E "vda|/mnt" || true; echo "== df =="; df -h /mnt / 2>&1' || true
     exit 1
 fi
 

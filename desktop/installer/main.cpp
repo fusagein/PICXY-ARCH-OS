@@ -87,9 +87,54 @@ QStringList scanDisks()
 // ── configuration files (archinstall 4.x schema)
 QJsonObject buildConfiguration(const InstallInput &in)
 {
+    // ── Partition layout (archinstall 4.0): default_layout still needs the
+    // explicit partition list — an empty device_modifications partitions array
+    // created NOTHING, so pacstrap fell through to the live root and failed
+    // with "Partition / too full". Layout mirrors the official config-sample:
+    // 512 MiB FAT /boot (ESP) + 20 GiB ext4 / + 10 GiB ext4 /home on 32 GiB.
+    auto mkSize = [](qint64 value, const char *unit) {
+        QJsonObject sectorSize;
+        sectorSize[QStringLiteral("unit")] = QStringLiteral("B");
+        sectorSize[QStringLiteral("value")] = 512;
+        QJsonObject size;
+        size[QStringLiteral("unit")] = QString::fromLatin1(unit);
+        size[QStringLiteral("value")] = value;
+        size[QStringLiteral("sector_size")] = sectorSize;
+        return size;
+    };
+    auto mkPart = [&](const char *fs, const char *unit, qint64 sizeVal,
+                      const char *startUnit, qint64 startVal,
+                      const char *mountpoint, const char *objId,
+                      const QJsonArray &flags) {
+        QJsonObject p;
+        p[QStringLiteral("btrfs")] = QJsonArray();
+        p[QStringLiteral("dev_path")] = QJsonValue();
+        p[QStringLiteral("flags")] = flags;
+        p[QStringLiteral("fs_type")] = QString::fromLatin1(fs);
+        p[QStringLiteral("size")] = mkSize(sizeVal, unit);
+        p[QStringLiteral("mount_options")] = QJsonArray();
+        p[QStringLiteral("mountpoint")] = QString::fromLatin1(mountpoint);
+        p[QStringLiteral("obj_id")] = QString::fromLatin1(objId);
+        p[QStringLiteral("start")] = mkSize(startVal, startUnit);
+        p[QStringLiteral("status")] = QStringLiteral("create");
+        p[QStringLiteral("type")] = QStringLiteral("primary");
+        return p;
+    };
+    QJsonArray bootFlags;
+    bootFlags.append(QStringLiteral("boot"));
+    QJsonArray noFlags;
+
     QJsonObject device;
     device[QStringLiteral("device")] = in.disk;
     device[QStringLiteral("wipe")] = true;
+    QJsonArray partitions;
+    partitions.append(mkPart("fat32", "MiB", 512, "MiB", 1, "/boot",
+                             "2c3fa2d5-2c79-4fab-86ec-22d0ea1543c0", bootFlags));
+    partitions.append(mkPart("ext4", "GiB", 20, "MiB", 513, "/",
+                             "3e7018a0-363b-4d05-ab83-8e82d13db208", noFlags));
+    partitions.append(mkPart("ext4", "GiB", 10, "MiB", 20993, "/home",
+                             "ce58b139-f041-4a06-94da-1f8bad775d3f", noFlags));
+    device[QStringLiteral("partitions")] = partitions;
 
     QJsonArray modifications;
     modifications.append(device);
@@ -118,8 +163,8 @@ QJsonObject buildConfiguration(const InstallInput &in)
     // Omitted keys fall back to archinstall defaults (documented as optional).
 
     QJsonObject swap;
+    // no "algorithm" key — zstd swap is btrfs-only and our root is ext4
     swap[QStringLiteral("enabled")] = true;
-    swap[QStringLiteral("algorithm")] = QStringLiteral("zstd");
 
     QJsonObject cfg;
     cfg[QStringLiteral("archinstall-language")] = QStringLiteral("English");
