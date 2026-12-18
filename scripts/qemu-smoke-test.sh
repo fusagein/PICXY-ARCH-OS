@@ -39,7 +39,7 @@ ssh_dump() { # best-effort pull of in-guest logs over SSH
     $SSHCMD 'echo "== picxy-hyprland.log =="; tail -80 /tmp/picxy-hyprland.log 2>&1;
              echo "== /dev/dri =="; ls -la /dev/dri/ 2>&1;
              echo "== crash reports =="; ls /root/.cache/hyprland/ 2>&1; tail -50 /root/.cache/hyprland/hyprlandCrashReport*.txt 2>&1;
-             echo "== sddm journal =="; journalctl -u sddm -b --no-pager 2>&1 | tail -30;
+             echo "== getty@tty1 journal =="; journalctl -u getty@tty1 -b --no-pager 2>&1 | tail -30;
              echo "== waybar log =="; tail -20 /tmp/picxy-waybar.log 2>&1' || echo "(SSH dump unavailable)"
 }
 
@@ -87,11 +87,11 @@ wait_for() { # <pattern> <timeout_s> <label>
     return 1
 }
 
-# ─────────────────────────── stage 1: kernel + login prompt
-wait_for "login:" "$LOGIN_TIMEOUT" "Login prompt reached"
+# ─────────────────────────── stage 1: kernel + tty1 autologin marker
+wait_for "PICXY_LOGIN_OK" "$LOGIN_TIMEOUT" "tty1 autologin reached"
 
-# ─────────────────────────── stage 2: SDDM autologin → Hyprland → waybar
-if ! wait_for "PICXY_HYPRLAND_STARTED" "$SESSION_TIMEOUT" "Hyprland session started (SDDM→Hyprland)"; then
+# ─────────────────────────── stage 2: getty autologin → Hyprland → waybar
+if ! wait_for "PICXY_HYPRLAND_STARTED" "$SESSION_TIMEOUT" "Hyprland session started (tty1→picxy-hyprland)"; then
     ssh_dump
     exit 1
 fi
@@ -201,7 +201,10 @@ else
     echo "⚠️ dry-run failed — archinstall log:"
     $SSHCMD 'tail -60 /var/log/archinstall/install.log 2>/dev/null || tail -60 /var/log/archinstall/*.log 2>/dev/null || true' || true
     echo "🔁 retrying dry-run once…"
-    $SSHCMD 'picxy-installer --batch --disk /dev/vda --user picxy --password picxy123 --hostname picxy --dry-run'
+    if ! $SSHCMD 'picxy-installer --batch --disk /dev/vda --user picxy --password picxy123 --hostname picxy --dry-run'; then
+        echo "❌ dry-run failed twice — aborting before real install"
+        exit 1
+    fi
     echo "✅ dry-run passed on retry"
 fi
 
@@ -215,7 +218,7 @@ else
 fi
 
 echo "🔎 Verifying the installed system on /dev/vda…"
-$SSHCMD 'mountpoint -q /mnt/archinstall || { mkdir -p /mnt/chk && mount /dev/vda2 /mnt/chk 2>/dev/null && ln -sfn /mnt/chk /mnt/archinstall; }; test -x /mnt/archinstall/usr/bin/picxy-dock && test -x /mnt/archinstall/usr/bin/picxy-menubar && echo "PICXY_INSTALL_VERIFIED" || { echo "PICXY_INSTALL_MISSING"; ls /mnt/archinstall/usr/bin/ 2>/dev/null | head; exit 1; }'
+$SSHCMD 'mountpoint -q /mnt/archinstall || { mkdir -p /mnt/chk && mount /dev/vda2 /mnt/chk 2>/dev/null && ln -sfn /mnt/chk /mnt/archinstall; }; test -x /mnt/archinstall/usr/bin/picxy-installer && test -x /mnt/archinstall/usr/bin/picxy-hyprland && echo "PICXY_INSTALL_VERIFIED" || { echo "PICXY_INSTALL_MISSING"; ls /mnt/archinstall/usr/bin/ 2>/dev/null | head; exit 1; }'
 echo "✅ installed system contains PICXY desktop binaries"
 
 echo "─────────────────────────────"

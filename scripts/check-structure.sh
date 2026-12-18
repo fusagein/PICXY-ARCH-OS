@@ -63,6 +63,8 @@ REQUIRED_FILES=(
   "distro/archiso/syslinux/syslinux.cfg"
   "distro/archiso/efiboot/loader/loader.conf"
   "distro/archiso/airootfs/etc/sddm.conf.d/00-picxy.conf"
+  "distro/archiso/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf"
+  "distro/archiso/airootfs/root/.bash_profile"
   "distro/archiso/airootfs/usr/bin/picxy-temp"
   "distro/archiso/airootfs/etc/systemd/system/picxy-thermal.service"
   "distro/archiso/airootfs/etc/systemd/system/picxy-nbfc.service"
