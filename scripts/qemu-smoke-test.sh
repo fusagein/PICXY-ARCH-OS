@@ -45,14 +45,22 @@ ssh_dump() { # best-effort pull of in-guest logs over SSH
 
 # UEFI boot (OVMF) — matches real hardware and the fat32 /boot layout;
 # systemd-boot/grub both need a firmware environment, QEMU defaults to BIOS.
-OVMF_CODE="/usr/share/OVMF/OVMF_CODE.fd"
-OVMF_VARS_SRC="/usr/share/OVMF/OVMF_VARS.fd"
-if [ ! -f "$OVMF_CODE" ]; then
-  OVMF_CODE="/usr/share/ovmf/OVMF_CODE.fd"
-  OVMF_VARS_SRC="/usr/share/ovmf/OVMF_VARS.fd"
+OVMF_CODE=""
+for candidate in /usr/share/OVMF/OVMF_CODE.fd /usr/share/OVMF/OVMF_CODE_4M.fd \
+                 /usr/share/ovmf/OVMF_CODE.fd /usr/share/edk2/x64/OVMF_CODE.fd \
+                 /usr/share/edk2/ovmf/OVMF_CODE.fd; do
+    if [ -f "$candidate" ]; then OVMF_CODE="$candidate"; break; fi
+done
+if [ -z "$OVMF_CODE" ]; then
+    echo "❌ OVMF firmware not found (install the 'ovmf' package)"; exit 1
+fi
+OVMF_VARS_SRC="$(echo "$OVMF_CODE" | sed 's/CODE/VARS/')"
+if [ ! -f "$OVMF_VARS_SRC" ]; then
+    echo "❌ OVMF_VARS not found next to $OVMF_CODE"; exit 1
 fi
 OVMF_VARS="$LOG_DIR/OVMF_VARS.fd"
 cp "$OVMF_VARS_SRC" "$OVMF_VARS"
+echo "UEFI firmware: $OVMF_CODE"
 
 qemu-system-x86_64 \
   -machine q35,accel=tcg \
