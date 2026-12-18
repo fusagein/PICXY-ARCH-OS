@@ -48,7 +48,6 @@ hyprpaper
 grim
 slurp
 brightnessctl
-xorg-server
 xorg-xwayland
 qt6-declarative
 qt6-wayland
