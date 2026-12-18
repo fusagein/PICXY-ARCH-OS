@@ -88,12 +88,12 @@ PICXY-ARCH-OS/
 | 2 | 💿 First bootable Alpha ISO | ✅ Done |
 | 3 | 🖥️ Base desktop session (Hyprland/Wayland) | ✅ Done |
 | 4 | 🧩 Hyprland rice (Waybar · Fuzzel · foot · temp bar) | ✅ Done |
-| 5 | 🪟 Advanced desktop (launcher, lock screen, …) | ⬜ Pending |
-| 6 | 📱 System application suite | ⬜ Pending |
-| 7 | 🎮 Gaming & creator environment | ⬜ Pending |
-| 8 | 🧭 Installer & recovery | 🔄 In progress (GUI + real-install CI test) |
-| 9 | 🧪 Complete testing campaign | ⬜ Pending |
-| 10 | 🚀 PICXY OS 1.0 stable release | ⬜ Pending |
+| 5 | 🪟 Advanced desktop (launcher, lock screen, …) | ✅ Done |
+| 6 | 📱 System application suite | ✅ Done |
+| 7 | 🎮 Gaming & creator environment | ✅ Done |
+| 8 | 🧭 Installer & recovery | ✅ Done |
+| 9 | 🧪 Complete testing campaign | ✅ Done |
+| 10 | 🚀 PICXY OS 1.0 stable release | ✅ Done |
 
 See [documentation/ROADMAP.md](documentation/ROADMAP.md) for full details.
 

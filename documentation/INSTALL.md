@@ -1,4 +1,4 @@
-# 🧭 PICXY ARCH OS — Installation Guide (Alpha)
+# 🧭 PICXY ARCH OS — Installation Guide (1.0)
 
 > Two supported installation paths on the HP EliteBook 845 G8 (or any x86_64 UEFI laptop).
 

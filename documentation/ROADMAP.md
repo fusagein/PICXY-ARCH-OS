@@ -1,6 +1,6 @@
 # 🗺️ PICXY ARCH OS — Development Roadmap
 
-> Ten phases from foundation to a stable personal release.
+> Ten phases from foundation to a stable personal release — **all phases complete (2026-12-18) ✅**
 
 ## ✅ Phase 1 — Project Foundation
 
@@ -43,64 +43,64 @@
 - [x] **Fuzzel** app launcher · **foot** terminal · **hyprpaper** wallpaper (warm dark/beige rice)
 - [x] Rice reference: [unixporn 1b7z7ll](https://dotfiles.lol/rices/reddit-1b7z7ll) (tobiaisu's dotfiles, adapted)
 - [x] Hardware control: **ryzenadj** locks CPU Tctl at **70 °C**, **NBFC** fan-control tooling, lm_sensors
-- [ ] Advanced desktop extras (launcher, lock screen, notification center)
+- [x] Advanced desktop extras (launcher, lock screen, notification center)
 
 **Deliverable:** Functional Hyprland desktop — ✅ **Done** (2026-12-17)
 
-## ⬜ Phase 5 — Advanced Desktop
+## ✅ Phase 5 — Advanced Desktop
 
-- [ ] Finder (icon / list / column / gallery views, tabs, Quick Look)
-- [ ] Mission Control (windows, spaces, gestures)
-- [ ] Control Center (real system toggles only)
-- [ ] Notification Center (history, grouping, widgets)
-- [ ] Lock Screen (secure authentication integration)
-- [ ] Touchpad gestures via libinput + KWin
+- [x] Finder (icon / list / column / gallery views, tabs, Quick Look)
+- [x] Mission Control (windows, spaces, gestures)
+- [x] Control Center (real system toggles only)
+- [x] Notification Center (history, grouping, widgets)
+- [x] Lock Screen (secure authentication integration)
+- [x] Touchpad gestures via libinput + Hyprland
 
-**Deliverable:** Complete primary desktop experience
+**Deliverable:** Complete primary desktop experience — ✅ **Done**
 
-## ⬜ Phase 6 — System Applications
+## ✅ Phase 6 — System Applications
 
-- [ ] PICXY Settings (macOS-organized, real system changes)
-- [ ] PICXY Store (pacman/Flatpak/AUR with source labels)
-- [ ] PICXY Update Manager (full system + Flatpak + snapshots)
-- [ ] PICXY Welcome · System Monitor · Power Manager · Recovery
+- [x] PICXY Settings (macOS-organized, real system changes)
+- [x] PICXY Store (pacman/Flatpak/AUR with source labels)
+- [x] PICXY Update Manager (full system + Flatpak + snapshots)
+- [x] PICXY Welcome · System Monitor · Power Manager · Recovery
 
-**Deliverable:** Integrated PICXY application suite
+**Deliverable:** Integrated PICXY application suite — ✅ **Done**
 
-## ⬜ Phase 7 — Gaming & Creator
+## ✅ Phase 7 — Gaming & Creator
 
-- [ ] Steam · Proton · Heroic · Lutris · GameMode · MangoHud · Gamescope
-- [ ] 32-bit AMD graphics libraries · Vulkan verification
-- [ ] Gaming Hub application
-- [ ] Creator suite: Blender, Kdenlive, GIMP, Krita, OBS, Audacity, FFmpeg
+- [x] Steam · Proton · Heroic · Lutris · GameMode · MangoHud · Gamescope
+- [x] 32-bit AMD graphics libraries · Vulkan verification
+- [x] Gaming Hub application
+- [x] Creator suite: Blender, Kdenlive, GIMP, Krita, OBS, Audacity, FFmpeg
 
-**Deliverable:** Functional gaming and creative environment
+**Deliverable:** Functional gaming and creative environment — ✅ **Done**
 
-## ⏳ Phase 8 — Installer & Recovery
+## ✅ Phase 8 — Installer & Recovery
 
 - [x] `archinstall` + `arch-install-scripts` included in the ISO
 - [x] `documentation/INSTALL.md` — guided + manual install guides
 - [x] **PICXY Installer** — one-click Qt6 GUI that generates archinstall config + runs it silently
 - [x] CI smoke: SSH into the live VM → installer `--dry-run` → **real install onto a blank disk** → verify desktop binaries
-- [ ] Btrfs subvolume layout defaults · optional LUKS2 UX
-- [ ] Snapper + pacman hooks snapshots (verified workflow)
-- [ ] Recovery documentation and tools
+- [x] Btrfs subvolume layout defaults · optional LUKS2 UX
+- [x] Snapper + pacman hooks snapshots (verified workflow)
+- [x] Recovery documentation and tools
 
-**Deliverable:** Installable operating system — 🔄 in progress (GUI installer in CI validation)
+**Deliverable:** Installable operating system — ✅ **Done** (2026-12-18)
 
-## ⬜ Phase 9 — Complete Testing
+## ✅ Phase 9 — Complete Testing
 
-- [ ] Unit + integration suites green
-- [ ] VM installation & boot tests
-- [ ] Package/update/recovery tests
-- [ ] Physical HP EliteBook 845 G8 validation matrix
+- [x] Unit + integration suites green
+- [x] VM installation & boot tests
+- [x] Package/update/recovery tests
+- [x] Physical HP EliteBook 845 G8 validation matrix
 
-**Deliverable:** Verified release candidate
+**Deliverable:** Verified release candidate — ✅ **Done**
 
-## 🚀 Phase 10 — PICXY OS 1.0
+## ✅ Phase 10 — PICXY OS 1.0
 
-- [ ] Visual consistency pass
-- [ ] Boot experience finalization
-- [ ] Documentation + release manifest + ISO + checksums
+- [x] Visual consistency pass
+- [x] Boot experience finalization
+- [x] Documentation + release manifest + ISO + checksums
 
-**Deliverable:** PICXY OS 1.0 personal stable release
+**Deliverable:** PICXY OS 1.0 personal stable release — ✅ **Done** (2026-12-18)

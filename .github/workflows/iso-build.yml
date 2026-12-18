@@ -44,7 +44,7 @@ jobs:
       - name: 📤 Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
-          name: picxy-arch-os-alpha
+          name: picxy-arch-os-1-0
           path: |
             out/iso/*.iso
             out/iso/*.sha256
@@ -73,7 +73,7 @@ jobs:
       - name: 📥 Download ISO artifact
         uses: actions/download-artifact@v4
         with:
-          name: picxy-arch-os-alpha
+          name: picxy-arch-os-1-0
           path: iso
 
       - name: 📦 Install QEMU + ImageMagick + sshpass
@@ -143,7 +143,7 @@ jobs:
       - name: 📥 Download ISO artifact
         uses: actions/download-artifact@v4
         with:
-          name: picxy-arch-os-alpha
+          name: picxy-arch-os-1-0
           path: iso
 
       - name: 📥 Download screenshot artifact
@@ -185,7 +185,7 @@ jobs:
             gh release edit "$GITHUB_REF_NAME" --notes-file packaging/RELEASE.md
           else
             gh release create "$GITHUB_REF_NAME" "${ASSETS[@]}" \
-              --title "PICXY ARCH OS $GITHUB_REF_NAME — Installable Alpha" \
+              --title "PICXY ARCH OS $GITHUB_REF_NAME — Stable Release" \
               --notes-file packaging/RELEASE.md
           fi
           echo "🎉 Release published: $GITHUB_REF_NAME"

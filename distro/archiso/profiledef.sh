@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
-# 🖤 PICXY ARCH OS — Archiso profile definition (Phase 2 — Alpha)
+# 🖤 PICXY ARCH OS — Archiso profile definition (Phase 2 — PICXY OS 1.0)
 
 iso_name="picxy-arch-os"
 iso_label="PICXY_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
 iso_publisher="PICXY ARCH OS <https://github.com/fusagein/PICXY-ARCH-OS>"
-iso_application="PICXY ARCH OS Live Alpha"
+iso_application="PICXY ARCH OS Live 1.0"
 iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
 install_dir="picxy"
 arch="x86_64"
