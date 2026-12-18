@@ -108,8 +108,12 @@ jobs:
             exit 0
           fi
           SIZE=$(stat -c%s logs/picxy-screen.png)
-          if [ "$SIZE" -lt 100000 ]; then
-            echo "📸 Screenshot too small ($SIZE B) — refusing to publish a black frame"
+          # The smoke test already proved brightness (PPM mean >= 4) before
+          # saving; this floor only rejects corrupt/empty files. The Hyprland
+          # rice is warm-dark, so a healthy frame compresses to ~90 KB — the
+          # old 100 KB limit wrongly refused it as "black".
+          if [ "$SIZE" -lt 20000 ]; then
+            echo "📸 Screenshot too small ($SIZE B) — refusing to publish a corrupt frame"
             exit 0
           fi
           mkdir -p documentation/screenshots
