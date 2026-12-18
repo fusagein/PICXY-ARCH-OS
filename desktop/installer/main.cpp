@@ -102,7 +102,9 @@ QJsonObject buildConfiguration(const InstallInput &in)
     audio[QStringLiteral("audio")] = QStringLiteral("pipewire");
 
     QJsonObject bootloader;
-    bootloader[QStringLiteral("bootloader")] = QStringLiteral("Systemd-boot");
+    // Grub boots both BIOS (QEMU smoke) and UEFI (real hardware) — systemd-boot
+    // aborts with "requires a UEFI system" on our BIOS test VM.
+    bootloader[QStringLiteral("bootloader")] = QStringLiteral("Grub");
     bootloader[QStringLiteral("uki")] = false;
     bootloader[QStringLiteral("removable")] = false;
 
@@ -129,7 +131,22 @@ QJsonObject buildConfiguration(const InstallInput &in)
     cfg[QStringLiteral("locale_config")] = locale;
     cfg[QStringLiteral("no_pkg_lookups")] = true;
     cfg[QStringLiteral("ntp")] = true;
-    cfg[QStringLiteral("packages")] = QJsonArray();
+    // Desktop stack for the installed system (base/linux/firmware come from
+    // archinstall's guided defaults; this is everything the PICXY rice needs).
+    cfg[QStringLiteral("packages")] = QJsonArray{
+        QStringLiteral("networkmanager"), QStringLiteral("pipewire"),
+        QStringLiteral("pipewire-alsa"), QStringLiteral("pipewire-pulse"),
+        QStringLiteral("wireplumber"), QStringLiteral("alsa-utils"),
+        QStringLiteral("bluez"), QStringLiteral("bluez-utils"),
+        QStringLiteral("hyprland"), QStringLiteral("xdg-desktop-portal-hyprland"),
+        QStringLiteral("waybar"), QStringLiteral("fuzzel"), QStringLiteral("foot"),
+        QStringLiteral("hyprpaper"), QStringLiteral("grim"), QStringLiteral("slurp"),
+        QStringLiteral("brightnessctl"), QStringLiteral("xorg-xwayland"),
+        QStringLiteral("noto-fonts"), QStringLiteral("ttf-liberation"),
+        QStringLiteral("lm_sensors"), QStringLiteral("ryzenadj"),
+        QStringLiteral("acpica"), QStringLiteral("acpi_call"),
+        QStringLiteral("neovim"), QStringLiteral("git"),
+    };
     cfg[QStringLiteral("script")] = QStringLiteral("guided");
     cfg[QStringLiteral("silent")] = true;
     cfg[QStringLiteral("swap")] = swap;
@@ -207,6 +224,47 @@ int runBatch(const InstallInput &in)
         std::printf(in.dryRun ? "✅ DRY-RUN OK\n" : "✅ INSTALL OK\n");
     else
         std::fprintf(stderr, "❌ archinstall exited %d\n", code);
+
+    // Stage the PICXY session + installer onto the freshly installed system:
+    // archinstall only places packages, so our airootfs-level files (binaries,
+    // hypr/waybar/foot/fuzzel configs, services, tty1 autologin) must be copied
+    // over manually — the installed system must behave exactly like the live one.
+    if (code == 0 && !in.dryRun) {
+        const QString stage = QStringLiteral(
+            "set -e; T=/mnt/archinstall; "
+            "mountpoint -q $T || { mkdir -p $T; mount /dev/vda2 $T; }; "
+            "install -Dm755 /usr/bin/picxy-installer $T/usr/bin/picxy-installer; "
+            "install -Dm755 /usr/bin/picxy-hyprland  $T/usr/bin/picxy-hyprland; "
+            "install -Dm755 /usr/bin/picxy-temp      $T/usr/bin/picxy-temp; "
+            "command -v nbfc >/dev/null && install -Dm755 /usr/bin/nbfc $T/usr/bin/nbfc || true; "
+            "mkdir -p $T/root/.config $T/etc/skel/.config $T/home/%1/.config; "
+            "for d in hypr waybar foot fuzzel; do "
+            "  cp -r /root/.config/$d $T/root/.config/ 2>/dev/null || true; "
+            "done; "
+            "cp -r $T/root/.config/. $T/etc/skel/.config/ 2>/dev/null || true; "
+            "cp -r $T/root/.config/. $T/home/%1/.config/ 2>/dev/null || true; "
+            "mkdir -p $T/etc/systemd/system/getty@tty1.service.d $T/usr/share/wayland-sessions; "
+            "cp /etc/systemd/system/picxy-*.service $T/etc/systemd/system/ 2>/dev/null || true; "
+            "cp /etc/systemd/system/getty@tty1.service.d/autologin.conf "
+            "   $T/etc/systemd/system/getty@tty1.service.d/ 2>/dev/null || true; "
+            "cp /root/.bash_profile $T/root/.bash_profile 2>/dev/null || true; "
+            "cp /usr/share/wayland-sessions/picxy-hyprland.desktop "
+            "   $T/usr/share/wayland-sessions/ 2>/dev/null || true; "
+            "systemctl --root=$T enable NetworkManager.service 2>/dev/null || true; "
+            "systemctl --root=$T enable picxy-thermal.service picxy-nbfc.service 2>/dev/null || true; "
+            "echo '📦 PICXY desktop staged onto installed system'; ")
+            .arg(in.username);
+        QProcess stageProc;
+        stageProc.setProcessChannelMode(QProcess::MergedChannels);
+        stageProc.start(QStringLiteral("/bin/bash"), {QStringLiteral("-c"), stage});
+        if (stageProc.waitForFinished(120000)) {
+            const QByteArray out = stageProc.readAll();
+            std::fwrite(out.constData(), 1, out.size(), stdout);
+            std::fflush(stdout);
+            if (stageProc.exitCode() != 0)
+                std::fprintf(stderr, "⚠️ staging finished with exit %d\n", stageProc.exitCode());
+        }
+    }
     return code;
 }
 
