@@ -57,7 +57,6 @@ hl.config({
     },
 
     dwindle = {
-        pseudotile     = true,
         preserve_split = true,
     },
 
@@ -90,7 +89,7 @@ end)
 ---- AUTOSTART ----
 -------------------
 hl.on("hyprland.start", function()
-    hl.exec_cmd("hyprpaper")
+    hl.exec_cmd("hyprpaper >/tmp/picxy-hyprpaper.log 2>&1")
     hl.exec_cmd([[
         waybar >/tmp/picxy-waybar.log 2>&1 &
         sleep 5
@@ -118,9 +117,10 @@ hl.bind(mainMod .. " + V",      hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + P",      hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J",      hl.dsp.layout("togglesplit"))
 
--- exit (hyprlang used SUPERALT — pcall guards the combo spelling)
+-- exit (two modifiers must be written "SUPER + ALT + Q" — "SUPERALT" is
+-- parsed as a key name and rejected)
 pcall(function()
-    hl.bind("SUPERALT + Q", hl.dsp.exit(), { description = "Exit Hyprland" })
+    hl.bind("SUPER + ALT + Q", hl.dsp.exit(), { description = "Exit Hyprland" })
 end)
 
 -- hardware keys

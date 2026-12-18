@@ -40,7 +40,8 @@ ssh_dump() { # best-effort pull of in-guest logs over SSH
              echo "== /dev/dri =="; ls -la /dev/dri/ 2>&1;
              echo "== crash reports =="; ls /root/.cache/hyprland/ 2>&1; tail -50 /root/.cache/hyprland/hyprlandCrashReport*.txt 2>&1;
              echo "== getty@tty1 journal =="; journalctl -u getty@tty1 -b --no-pager 2>&1 | tail -30;
-             echo "== waybar log =="; tail -20 /tmp/picxy-waybar.log 2>&1' || echo "(SSH dump unavailable)"
+             echo "== waybar log =="; tail -20 /tmp/picxy-waybar.log 2>&1;
+             echo "== hyprpaper =="; pgrep -a hyprpaper 2>&1; tail -20 /tmp/picxy-hyprpaper.log 2>&1' || echo "(SSH dump unavailable)"
 }
 
 # UEFI boot (OVMF) — matches real hardware and the fat32 /boot layout;
